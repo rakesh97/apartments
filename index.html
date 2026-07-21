@@ -312,8 +312,8 @@ let db=null, blobURLs=new Map();
 /* ================= cloud sync (Supabase) =================
    Paste your two Supabase values below to turn on cross-device sync.
    Leave them blank and the app runs fully local (offline, per-device). */
-const SUPA_URL=''; // e.g. https://abcdxyz.supabase.co
-const SUPA_KEY=''; // your anon public key
+const SUPA_URL='https://euaexygyabpesizrbcge.supabase.co'; // e.g. https://abcdxyz.supabase.co
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV1YWV4eWd5YWJwZXNpenJiY2dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ2MDk3MDYsImV4cCI6MjEwMDE4NTcwNn0.2tsEKA8qBXMdrQ7fW87f2V-0Z-8kN5Qy50b60mDotus'; // your anon public key
 const CLOUD=!!(SUPA_URL&&SUPA_KEY);
 let sb=null, user=null, pushT=null, cloudLoaded=false;
 
