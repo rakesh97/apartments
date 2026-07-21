@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apartment Budget Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --ink:#e8edf7; --muted:#9aa7bd;
+    --accent:#4ea1ff; --good:#37c98a; --ok:#8fd14f; --warn:#f6c343; --stretch:#f59e42; --bad:#ff6b6b;
+    --gold:#f5c451; --line:#2c3648;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 18px 70px;}
+  .wrap{max-width:1120px;margin:0 auto;}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(15,20,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px 22px;padding:0 18px;}
+  .navin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px;height:56px;}
+  .brand{font-size:15px;font-weight:800;margin-right:14px;letter-spacing:-.2px;}
+  .brand span{color:var(--accent)}
+  .tab{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:20px;transition:.15s;}
+  .tab:hover{color:var(--ink);background:var(--card2)}
+  .tab.on{background:var(--accent);color:#06213f;}
+  .navsum{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.3;}
+  .navsum b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  #authBar{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);}
+  #authBar input{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 10px;font-size:13px;width:170px;}
+  #authBar input:focus{outline:none;border-color:var(--accent);}
+  #authBar .synced{color:var(--good);font-weight:800;}
+  #authBar .who{color:var(--ink);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #authBar .local{opacity:.6;font-style:italic;}
+  @media(max-width:680px){#authBar .who{display:none}#authBar input{width:130px}}
+
+  h1{font-size:23px;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:18px;}
+  h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:26px 0 12px;border-bottom:1px solid var(--line);padding-bottom:7px;}
+  .page{display:none} .page.on{display:block}
+
+  /* home summary strip */
+  .sumbar{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;background:linear-gradient(135deg,#1c2740,#182034);border:1px solid var(--line);border-radius:14px;padding:15px 20px;margin-bottom:6px;}
+  .sumbar .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+  .sumbar .n{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;}
+  .sumbar .n.g{color:var(--good)}
+  .sumbar a.edit{margin-left:auto;color:var(--accent);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--line);padding:8px 14px;border-radius:9px;}
+  .sumbar a.edit:hover{background:var(--card2)}
+
+  .storage{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:12.5px;}
+  .storage .meter{flex:1;min-width:160px;height:7px;background:var(--card2);border-radius:5px;overflow:hidden;}
+  .storage .meter i{display:block;height:100%;background:var(--good);border-radius:5px;transition:.3s;}
+  .storage .txt{color:var(--muted);white-space:nowrap;}
+  .storage .txt b{color:var(--ink)}
+  .pill{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:20px;background:rgba(55,201,138,.15);color:var(--good);}
+  .pill.warn{background:rgba(246,195,67,.15);color:var(--warn)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+  .income{display:flex;flex-wrap:wrap;gap:20px 26px;align-items:flex-end;}
+  .fld{display:flex;flex-direction:column;gap:5px;}
+  .fld label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;}
+  .fld input,.fld select{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font-size:15px;width:150px;font-variant-numeric:tabular-nums;}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--accent);}
+  .fld.small input{width:120px}
+  .fld input[type=file]{font-size:12px;padding:7px;color:var(--muted);}
+  .fld input[type=file]::file-selector-button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;margin-right:9px;cursor:pointer;}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:6px;cursor:pointer;user-select:none;}
+  .chk input{width:16px;height:16px;accent-color:var(--accent);}
+  .readout{margin-left:auto;text-align:right;}
+  .readout .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .readout .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  .readout .small{color:var(--muted);font-size:13px;margin-top:2px;}
+
+  .bands{display:flex;gap:8px;flex-wrap:wrap;}
+  .band{flex:1;min-width:150px;background:var(--card2);border-radius:10px;padding:11px 13px;border-left:4px solid;}
+  .band .k{font-size:12px;font-weight:700;}
+  .band .r{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
+  .band .p{font-size:11px;color:var(--muted);}
+
+  form.add{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end;}
+  @media(max-width:820px){form.add{grid-template-columns:repeat(2,1fr)}}
+  form.add .fld input,form.add .fld select,form.add .fld textarea{width:100%;}
+  form.add .full{grid-column:1/-1;}
+  form.add .half{grid-column:span 2;}
+  @media(max-width:820px){form.add .half{grid-column:1/-1}}
+  textarea{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font-size:13px;min-height:52px;resize:vertical;font-family:inherit;}
+  .divider{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0 0;padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);font-weight:700;}
+  .btn{background:var(--accent);color:#06213f;border:none;border-radius:9px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);}
+  .btn.sm{padding:6px 12px;font-size:12px;}
+  .addToggle{width:100%;background:var(--card);border:1px dashed var(--line);color:var(--accent);border-radius:14px;padding:16px;font-size:14px;font-weight:800;cursor:pointer;}
+  .addToggle:hover{border-color:var(--accent);background:var(--card2)}
+  #addPanel{display:none;margin-top:12px} #addPanel.on{display:block}
+
+  .picker{display:flex;flex-wrap:wrap;gap:7px;}
+  .pk{background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;cursor:pointer;user-select:none;}
+  .pk:hover{border-color:var(--accent)}
+  .pk.on{background:var(--accent);color:#06213f;border-color:var(--accent);}
+  .pk.prem{border-color:rgba(245,196,81,.45);color:var(--gold);}
+  .pk.prem.on{background:linear-gradient(135deg,var(--gold),#e0a92e);color:#3a2a05;border-color:var(--gold);}
+  .pkgrp{grid-column:1/-1}
+  .pkgrp > .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;}
+  .apt{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:0;position:relative;overflow:hidden;}
+  .apt .body{padding:16px 18px 18px;}
+  .apt h2{font-size:17px;margin:0 24px 5px 0;}
+  .specs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:11px;}
+  .specs b{color:var(--ink);font-weight:700}
+  .specs .dot{opacity:.4}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:var(--card2);color:var(--muted);border:1px solid var(--line);}
+  .chip.prem{background:linear-gradient(135deg,rgba(245,196,81,.20),rgba(245,196,81,.07));color:var(--gold);border-color:rgba(245,196,81,.55);box-shadow:0 0 12px rgba(245,196,81,.13);}
+  .chip.prem::before{content:'★ ';}
+
+  .media{position:relative;background:#0a0e17;height:300px;}
+  .media img{width:100%;height:100%;display:block;cursor:zoom-in;}
+  .media img.cover{object-fit:cover}
+  .media img.contain{object-fit:contain;background:#fff}
+  .media .none{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:20px;line-height:1.6;}
+  .media.drop{outline:2px dashed var(--accent);outline-offset:-7px;}
+  .media.drop::after{content:'Drop image to add';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(78,161,255,.18);color:#fff;font-weight:800;font-size:14px;z-index:5;pointer-events:none;}
+  .apt.focus{box-shadow:0 0 0 2px var(--accent);}
+  .tabs{position:absolute;bottom:10px;left:10px;display:flex;gap:6px;z-index:3;}
+  .tabs button{background:rgba(10,14,23,.82);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);color:#cfd7e6;font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;cursor:pointer;}
+  .tabs button.on{background:var(--accent);color:#06213f;border-color:var(--accent);}
+  .nav-b{position:absolute;top:50%;transform:translateY(-50%);background:rgba(10,14,23,.7);border:1px solid rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;z-index:3;}
+  .nav-b.prev{left:8px} .nav-b.next{right:8px}
+  .dots{position:absolute;bottom:14px;right:12px;display:flex;gap:5px;z-index:3;}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);display:block;}
+  .dots i.on{background:#fff;}
+  .listing{position:absolute;top:8px;right:44px;z-index:3;background:rgba(10,14,23,.82);border:1px solid rgba(255,255,255,.18);color:#cfd7e6;font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;text-decoration:none;}
+  .listing:hover{background:var(--accent);color:#06213f;border-color:var(--accent);}
+  .premtag{position:absolute;bottom:10px;right:10px;z-index:3;background:linear-gradient(135deg,var(--gold),#e0a92e);color:#3a2a05;font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:20px;box-shadow:0 2px 12px rgba(245,196,81,.35);}
+
+  .verdict{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+  .rank{position:absolute;top:0;left:0;background:rgba(10,14,23,.85);backdrop-filter:blur(6px);color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:5px 12px;border-radius:0 0 10px 0;z-index:4;}
+  .rank.top{background:var(--good);color:#06231a;}
+  .del{position:absolute;top:8px;right:8px;background:rgba(10,14,23,.82);border:1px solid rgba(255,255,255,.18);color:#cfd7e6;font-size:15px;cursor:pointer;line-height:1;width:28px;height:28px;border-radius:50%;z-index:4;}
+  .del:hover{color:#fff;background:var(--bad);border-color:var(--bad);}
+
+  .hero{display:flex;gap:10px;margin:0 0 12px;}
+  .hero .cell{flex:1;min-width:0;padding:12px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);}
+  .hero .cell.pct{text-align:right;}
+  .hero .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+  .hero .val{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.8px;line-height:1.1;margin-top:5px;}
+  .hero .val .u{font-size:15px;font-weight:700;}
+  .hero .sub2{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.3px;}
+
+  .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;}
+  .row .v{font-variant-numeric:tabular-nums;font-weight:600;}
+  .row.tot{border-bottom:none;border-top:2px solid var(--line);margin-top:6px;padding-top:9px;font-size:15px;}
+  .row.tot .v{font-size:19px;font-weight:800;}
+  .gauge{height:12px;background:var(--card2);border-radius:7px;margin:12px 0 4px;overflow:hidden;}
+  .gauge > i{display:block;height:100%;border-radius:7px;transition:width .3s;}
+  .gaugelbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+  .metrics{display:flex;gap:10px;margin:12px 0;}
+  .metric{flex:1;background:var(--card2);border-radius:9px;padding:9px 11px;}
+  .metric .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
+  .metric .n{font-size:17px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .pc{display:flex;gap:12px;margin-top:6px;}
+  .pc > div{flex:1}
+  .pc h4{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;}
+  .pros h4{color:var(--good)} .cons h4{color:var(--bad)}
+  .pc ul{margin:0;padding-left:16px;font-size:12.5px;color:#cfd7e6;line-height:1.5;}
+  .empty{color:var(--muted);font-size:14px;padding:30px;text-align:center;border:1px dashed var(--line);border-radius:12px;}
+  .foot{color:var(--muted);font-size:12px;margin-top:26px;line-height:1.5;}
+  .lb{position:fixed;inset:0;background:rgba(6,9,15,.94);display:none;align-items:center;justify-content:center;z-index:99;padding:30px;}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:100%;border-radius:8px;}
+  .lb .x{position:absolute;top:18px;right:22px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="navin">
+    <div class="brand">Apartment<span>Dash</span></div>
+    <a class="tab" id="tabHome" href="#/">Apartments</a>
+    <a class="tab" id="tabPay" href="#/pay">Paycheck &amp; Budget</a>
+    <div id="authBar"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section class="page" id="pageHome">
+    <div class="sumbar">
+      <div><div class="k">Comfortable target (≤35%)</div><div class="n g" id="sbComf">$3,361</div></div>
+      <div><div class="k">Stretch ceiling (45%)</div><div class="n" id="sbMax">$4,322</div></div>
+      <div><div class="k">In your shortlist</div><div class="n" id="sbCount">2</div></div>
+      <a class="edit" href="#/pay">Budget settings →</a>
+    </div>
+
+    <h3 class="sec">Your shortlist — ranked cheapest first <button class="btn ghost sm" id="clearAll" style="float:right">Clear all</button></h3>
+    <div class="cards" id="cards"></div>
+
+    <div id="noWrap" style="display:none">
+      <h3 class="sec">Not interested
+        <button class="btn ghost sm" id="noToggle" style="float:right">Show</button>
+        <span id="noCount" style="float:right;margin-right:10px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0"></span>
+      </h3>
+      <div class="cards" id="noCards" style="display:none;opacity:.72"></div>
+    </div>
+
+    <h3 class="sec">Add an apartment</h3>
+    <button class="addToggle" id="addToggle">+ Add an apartment</button>
+    <div class="panel" id="addPanel">
+      <form class="add" id="addForm">
+        <div class="fld"><label>Name / label</label><input name="name" placeholder="e.g. 44th floor" required></div>
+        <div class="fld"><label>Layout</label>
+          <select name="beds">
+            <option>Studio</option><option>Alcove studio</option><option>Junior 1BR</option>
+            <option>1 bed</option><option>2 bed</option><option>3 bed</option><option>4+ bed</option>
+          </select></div>
+        <div class="fld"><label>Baths</label>
+          <select name="baths"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3+</option></select></div>
+        <div class="fld"><label>Square feet</label><input name="sqft" type="number" step="1" placeholder="550"></div>
+        <div class="fld"><label>Floor</label><input name="floor" type="number" step="1" placeholder="44"></div>
+        <div class="fld"><label>Base rent /mo</label><input name="rent" type="number" step="1" placeholder="4410" required></div>
+        <div class="fld"><label>Gym / amenities /mo</label><input name="gym" type="number" step="1" value="0"></div>
+        <div class="fld"><label>Electricity /mo</label><input name="elec" type="number" step="1" value="80"></div>
+        <div class="fld"><label>Renter's insurance /mo</label><input name="ins" type="number" step="1" value="15"></div>
+        <div class="fld"><label>Months free (concession)</label><input name="free" type="number" step="0.5" min="0" value="0"></div>
+        <div class="fld"><label>Lease length (months)</label><input name="lease" type="number" step="1" value="12"></div>
+        <div class="fld"><label>&nbsp;</label><div style="display:flex;gap:8px"><button class="btn" id="submitBtn" type="submit">+ Add apartment</button><button class="btn ghost" id="cancelEdit" type="button" style="display:none">Cancel</button></div></div>
+
+        <div class="divider">Features — ★ gold ones are standout / premium</div>
+        <div class="pkgrp"><div class="lbl">★ Standout features — outdoor space, views, light</div><div class="picker" id="pkPrem"></div></div>
+        <div class="pkgrp"><div class="lbl">In-unit &amp; building</div><div class="picker" id="pkStd"></div></div>
+        <div class="fld full"><label>Other features (comma-separated)</label><input name="custom" placeholder="Wine fridge, south-facing, keyless entry"></div>
+
+        <div class="divider">Photos, floor plan &amp; listing</div>
+        <div class="fld half"><label>Photos — upload (multiple ok)</label><input name="photoFiles" type="file" accept="image/*" multiple></div>
+        <div class="fld half"><label>…or photo URLs (one per line) — costs zero storage</label><textarea name="photoUrls" style="min-height:38px" placeholder="https://…"></textarea></div>
+        <div class="fld"><label>Floor plan — upload</label><input name="planFile" type="file" accept="image/*"></div>
+        <div class="fld"><label>…or floor plan URL</label><input name="planUrl" placeholder="https://…"></div>
+        <div class="fld half"><label>Listing URL</label><input name="listing" type="url" placeholder="https://streeteasy.com/…"></div>
+
+        <div class="fld full"><label>Pros (one per line, or comma-separated)</label><textarea name="pros"></textarea></div>
+        <div class="fld full"><label>Cons (one per line, or comma-separated)</label><textarea name="cons"></textarea></div>
+        <div class="fld full"><div class="chk" style="margin:0"><input type="checkbox" id="keepImgs" checked><label for="keepImgs" style="text-transform:none;letter-spacing:0;font-size:12px;cursor:pointer">When editing: keep existing images unless I upload new ones</label></div></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= PAY ================= -->
+  <section class="page" id="pagePay">
+    <h1>Paycheck &amp; Budget</h1>
+    <div class="sub">Everything here feeds the verdicts on your apartment cards.</div>
+
+    <h3 class="sec">Your take-home pay</h3>
+    <div class="panel income">
+      <div class="fld"><label>Net pay / paycheck</label><input id="net" type="number" value="4467" step="1"></div>
+      <div class="fld"><label>Pay frequency</label>
+        <select id="freq">
+          <option value="2.16667">Biweekly (every 2 wks)</option>
+          <option value="4.33333">Weekly</option>
+          <option value="2">Semi-monthly (2×/mo)</option>
+          <option value="1">Monthly</option>
+        </select>
+      </div>
+      <div class="fld small"><label>Loan payback / check</label><input id="loan" type="number" value="342.96" step="1">
+        <label class="chk"><input id="loanOn" type="checkbox"> loans paid off</label>
+      </div>
+      <div class="readout">
+        <div class="lbl">Monthly take-home</div>
+        <div class="big" id="moNet">$9,604</div>
+        <div class="small" id="yrNet">$115,252 / yr · loans active</div>
+      </div>
+    </div>
+
+    <h3 class="sec">Your comfortable housing bands</h3>
+    <div class="bands" id="bands"></div>
+
+    <h3 class="sec">Storage &amp; backup</h3>
+    <div class="storage">
+      <span class="pill" id="stPill">IndexedDB</span>
+      <div class="meter"><i id="stMeter" style="width:0%"></i></div>
+      <span class="txt" id="stTxt">calculating…</span>
+      <button class="btn ghost sm" id="exportBtn">Export backup</button>
+      <button class="btn ghost sm" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
+    <div class="foot">
+      Photos are stored as binary blobs in <b>IndexedDB</b> — gigabytes of room instead of localStorage's 5 MB.
+      <b>Export backup</b> writes everything to one JSON file you can move between browsers or machines.
+    </div>
+  </section>
+
+</div>
+
+<div class="lb" id="lb"><button class="x" id="lbx">×</button><img id="lbimg"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n).toLocaleString();
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+
+const PREM=['Terrace','Balcony','Private outdoor space','Roof deck (private)','Skyline view','Water view',
+            'Park view','Floor-to-ceiling windows','Corner unit','High floor','Fireplace','Garden / patio'];
+const STD =['In-unit laundry','Dishwasher','Central AC','Walk-in closet','Hardwood floors','Doorman',
+            'Elevator','Pool','Gym','Rooftop lounge','Sauna','Hot tub','Coworking space','Pet friendly',
+            'Storage','Package room','Bike room','Parking'];
+const PREM_RE=/terrace|balcon|outdoor|view|roof ?deck|garden|patio|corner|floor-to-ceiling|high floor|fireplace|skyline/i;
+const isPrem=f=>PREM.includes(f)||PREM_RE.test(f);
+
+let apts=[], view={}, editing=null, picked=new Set(), focusCard=null;
+let db=null, blobURLs=new Map();
+
+/* ================= cloud sync (Supabase) =================
+   Paste your two Supabase values below to turn on cross-device sync.
+   Leave them blank and the app runs fully local (offline, per-device). */
+const SUPA_URL=''; // e.g. https://abcdxyz.supabase.co
+const SUPA_KEY=''; // your anon public key
+const CLOUD=!!(SUPA_URL&&SUPA_KEY);
+let sb=null, user=null, pushT=null, cloudLoaded=false;
+
+function applyIncome(inc){ if(!inc) return;
+  if(inc.net!=null)$('net').value=inc.net; if(inc.freq!=null)$('freq').value=inc.freq;
+  if(inc.loan!=null)$('loan').value=inc.loan; $('loanOn').checked=!!inc.loanOn; }
+
+async function initCloud(){
+  const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sb=m.createClient(SUPA_URL,SUPA_KEY);
+  const {data}=await sb.auth.getSession();
+  user=(data&&data.session)?data.session.user:null;
+  sb.auth.onAuthStateChange((_e,s)=>{ user=s?s.user:null; renderAuth(); if(user) hydrateFromCloud(); });
+}
+function renderAuth(){
+  const el=$('authBar'); if(!el) return;
+  if(!CLOUD){ el.innerHTML='<span class="local">Local only</span>'; return; }
+  if(user){
+    el.innerHTML=`<span class="synced">☁ Synced</span><span class="who">${esc(user.email||'')}</span><button class="btn ghost sm" id="authOut">Sign out</button>`;
+    $('authOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+  } else {
+    el.innerHTML=`<input id="authEmail" type="email" placeholder="you@email.com"><button class="btn sm" id="authSend">Sync — email me a link</button>`;
+    $('authSend').onclick=async()=>{
+      const email=($('authEmail').value||'').trim(); if(!email) return;
+      const b=$('authSend'); b.textContent='Sending…'; b.disabled=true;
+      const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
+      alert(error?('Error: '+error.message):'Check your email — click the link to sign in and sync across devices.');
+      b.textContent='Sync — email me a link'; b.disabled=false;
+    };
+  }
+}
+async function cloudPull(){
+  try{ const {data,error}=await sb.from('boards').select('data').eq('id',user.id).maybeSingle();
+    if(error){ console.warn(error); return null; } return data?data.data:null;
+  }catch(e){ console.warn(e); return null; }
+}
+function cloudPush(){
+  if(!CLOUD||!user) return;
+  clearTimeout(pushT);
+  pushT=setTimeout(async()=>{
+    try{
+      const payload={apts:JSON.parse(JSON.stringify(apts)),
+        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}};
+      const {error}=await sb.from('boards').upsert({id:user.id,data:payload,updated_at:new Date().toISOString()});
+      if(error) console.warn('sync',error);
+    }catch(e){ console.warn('sync',e); }
+  },800);
+}
+async function cloudUpload(blob){
+  const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();
+  const path=`${user.id}/${id}.jpg`;
+  const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(error) throw error;
+  return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+async function hydrateFromCloud(){
+  if(!user||cloudLoaded) return; cloudLoaded=true;
+  const remote=await cloudPull();
+  if(remote&&remote.apts&&remote.apts.length){ apts=remote.apts; applyIncome(remote.income); }
+  else { cloudPush(); }   // seed remote from local on first sign-in
+  view={}; await renderAll();
+}
+
+/* ================= router ================= */
+function route(){
+  const pay=location.hash.startsWith('#/pay');
+  $('pageHome').classList.toggle('on',!pay);
+  $('pagePay').classList.toggle('on',pay);
+  $('tabHome').classList.toggle('on',!pay);
+  $('tabPay').classList.toggle('on',pay);
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange',route);
+
+/* ================= IndexedDB ================= */
+const DBN='aptdash';
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(DBN,1);
+    r.onupgradeneeded=()=>{ const d=r.result;
+      if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+      if(!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs'); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+}
+const req=(store,mode,fn)=>new Promise((res,rej)=>{
+  const t=db.transaction(store,mode), s=t.objectStore(store), r=fn(s);
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+});
+const dbGet=(st,k)=>req(st,'readonly',s=>s.get(k));
+const dbPut=(st,k,v)=>req(st,'readwrite',s=>s.put(v,k));
+const dbDel=(st,k)=>req(st,'readwrite',s=>s.delete(k));
+const dbKeys=st=>req(st,'readonly',s=>s.getAllKeys());
+async function storeBlob(blob){
+  const id='idb:'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());
+  await dbPut('blobs',id,blob); return id;
+}
+const isRef=s=>typeof s==='string'&&s.startsWith('idb:');
+async function refreshBlobURLs(){
+  const need=new Set();
+  apts.forEach(a=>{ (a.photos||[]).forEach(p=>{if(isRef(p))need.add(p);}); if(isRef(a.floorplan))need.add(a.floorplan); });
+  for(const [k,u] of [...blobURLs]) if(!need.has(k)){ URL.revokeObjectURL(u); blobURLs.delete(k); }
+  for(const k of need){ if(blobURLs.has(k)) continue;
+    const b=await dbGet('blobs',k); if(b) blobURLs.set(k,URL.createObjectURL(b)); }
+}
+const srcOf=r=>isRef(r)?(blobURLs.get(r)||''):r;
+async function gcBlobs(){
+  try{ const keys=await dbKeys('blobs'), used=new Set();
+    apts.forEach(a=>{ (a.photos||[]).forEach(p=>{if(isRef(p))used.add(p);}); if(isRef(a.floorplan))used.add(a.floorplan); });
+    for(const k of keys) if(!used.has(k)) await dbDel('blobs',k);
+  }catch(e){}
+}
+function save(){
+  dbPut('kv','apts',JSON.parse(JSON.stringify(apts))).then(showStorage)
+    .catch(()=>alert('Could not save. Your browser may be blocking storage on file:// pages.'));
+  saveIncome();
+}
+function saveIncome(){
+  dbPut('kv','income',{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}).catch(()=>{});
+  cloudPush();
+}
+async function showStorage(){
+  try{
+    if(!navigator.storage||!navigator.storage.estimate){ $('stTxt').textContent='IndexedDB active'; return; }
+    const {usage=0,quota=0}=await navigator.storage.estimate();
+    const pct=quota?usage/quota*100:0;
+    $('stMeter').style.width=Math.max(pct,.5)+'%';
+    $('stMeter').style.background=pct>80?'var(--bad)':pct>50?'var(--warn)':'var(--good)';
+    const n=apts.reduce((s,a)=>s+(a.photos||[]).filter(isRef).length+(isRef(a.floorplan)?1:0),0);
+    $('stTxt').innerHTML=`<b>${mb(usage)}</b> used of <b>${quota>1073741824?(quota/1073741824).toFixed(1)+' GB':mb(quota)}</b> · ${n} image${n===1?'':'s'} stored`;
+    const p=$('stPill');
+    if(pct>80){p.className='pill warn';p.textContent='Getting full';} else {p.className='pill';p.textContent='Plenty of room';}
+  }catch(e){ $('stTxt').textContent='IndexedDB active'; }
+}
+function dataURLtoBlob(d){
+  const [h,b]=d.split(','); const mime=(h.match(/:(.*?);/)||[,'image/jpeg'])[1];
+  const bin=atob(b), u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:mime});
+}
+async function migrateFromLS(){
+  let raw=null;
+  for(const k of ['aptDashV4','aptDashV3','aptDashV2']){ const v=localStorage.getItem(k); if(v){raw=v;break;} }
+  if(!raw) return null;
+  let arr; try{ arr=JSON.parse(raw); }catch(e){ return null; }
+  for(const a of arr){
+    a.photos=await Promise.all((a.photos||[]).map(async p=>/^data:/.test(p)?await storeBlob(dataURLtoBlob(p)):p));
+    if(/^data:/.test(a.floorplan||'')) a.floorplan=await storeBlob(dataURLtoBlob(a.floorplan));
+    a.beds=a.beds||'Studio'; a.baths=a.baths||'1'; a.features=a.features||[];
+  }
+  ['aptDashV4','aptDashV3','aptDashV2'].forEach(k=>localStorage.removeItem(k));
+  return arr;
+}
+const defaults=()=>[
+  {name:'Current — 44th floor', beds:'Studio', baths:'1', sqft:'', floor:44,
+   rent:4410, gym:145, elec:80, ins:15, free:0, lease:12,
+   features:['Balcony','Skyline view','High floor','Pool','Gym','Rooftop lounge','Sauna','Hot tub','Coworking space','Doorman'],
+   photos:[], floorplan:'', listing:'',
+   pros:['Brand-new building','Amenities are genuinely nice'],
+   cons:['Most expensive option','~$350/mo rent increase at renewal']},
+  {name:'New option — 39th floor', beds:'Studio', baths:'1', sqft:'', floor:39,
+   rent:4195, gym:175, elec:80, ins:15, free:1, lease:13,
+   features:['High floor','Pool','Gym','Rooftop lounge','Doorman'],
+   photos:[], floorplan:'', listing:'',
+   pros:['1 month free (net-effective $3,872)','~$500/mo cheaper'],
+   cons:['No balcony','5 floors lower','Higher gym fee','Rent jumps to full price at renewal']}
+];
+
+/* ================= math ================= */
+function monthlyNet(){
+  const net=+$('net').value||0, mult=+$('freq').value;
+  const add=$('loanOn').checked?(+$('loan').value||0):0;
+  return (net+add)*mult;
+}
+const annualNet=()=>monthlyNet()*12;
+function verdict(p){
+  if(p<=35) return {label:'Comfortable', color:'var(--good)'};
+  if(p<=40) return {label:'Reasonable', color:'var(--ok)'};
+  if(p<=45) return {label:'Stretching', color:'var(--stretch)'};
+  return {label:'Over budget', color:'var(--bad)'};
+}
+const splitList=t=>(t||'').split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+const splitLines=t=>(t||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+const netRent=a=>{const l=+a.lease||12,f=+a.free||0;return (+a.rent||0)*(l-f)/l;};
+const total=a=>netRent(a)+(+a.gym||0)+(+a.elec||0)+(+a.ins||0);
+function shrinkBlob(file,maxW=1600,q=.82){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{ const img=new Image();
+      img.onload=()=>{ const s=Math.min(1,maxW/img.width);
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        c.toBlob(b=>b?res(b):rej(new Error('encode failed')),'image/jpeg',q); };
+      img.onerror=rej; img.src=r.result; };
+    r.onerror=rej; r.readAsDataURL(file);
+  });
+}
+async function imgToRef(file,maxW=1600,q=.82){
+  const blob=await shrinkBlob(file,maxW,q);
+  if(CLOUD&&user) return await cloudUpload(blob);   // → public Storage URL (syncs everywhere)
+  return await storeBlob(blob);                     // → local IndexedDB blob
+}
+const fileToRef=f=>imgToRef(f);
+
+/* ================= UI ================= */
+function renderPicker(){
+  const mk=(l,p)=>l.map(f=>`<div class="pk ${p?'prem':''} ${picked.has(f)?'on':''}" data-f="${esc(f)}">${esc(f)}</div>`).join('');
+  $('pkPrem').innerHTML=mk(PREM,true); $('pkStd').innerHTML=mk(STD,false);
+  document.querySelectorAll('.pk').forEach(el=>el.onclick=()=>{
+    const f=el.dataset.f; picked.has(f)?picked.delete(f):picked.add(f); el.classList.toggle('on');
+  });
+}
+function renderIncome(){
+  const m=monthlyNet();
+  $('moNet').textContent=money(m);
+  $('yrNet').textContent=money(annualNet())+' / yr · '+($('loanOn').checked?'loans paid off':'loans active');
+  $('sbComf').textContent=money(m*.35);
+  $('sbMax').textContent=money(m*.45);
+  $('sbCount').textContent=apts.filter(a=>!a.archived).length;
+}
+function renderBands(){
+  const m=monthlyNet();
+  const defs=[{k:'Comfortable',p:'≤35% of take-home',pc:.35,c:'var(--good)'},
+              {k:'Reasonable',p:'35–40%',pc:.40,c:'var(--ok)'},
+              {k:'Stretching',p:'40–45%',pc:.45,c:'var(--stretch)'},
+              {k:'Too tight',p:'over 45%',pc:.50,c:'var(--bad)'}];
+  $('bands').innerHTML=defs.map(d=>`<div class="band" style="border-color:${d.c}">
+    <div class="k" style="color:${d.c}">${d.k}</div><div class="r">up to ${money(m*d.pc)}/mo</div>
+    <div class="p">${d.p}</div></div>`).join('');
+}
+function mediaHTML(a,i){
+  const ph=a.photos||[], plan=a.floorplan||'';
+  const st=view[i]||(view[i]={tab:'p',idx:0});
+  if(st.tab==='f'&&!plan) st.tab='p';
+  if(!ph.length&&plan) st.tab='f';
+  const hasTabs=ph.length>0&&plan;
+  const link=a.listing?`<a class="listing" href="${esc(a.listing)}" target="_blank" rel="noopener">View listing ↗</a>`:'';
+  const prem=(a.features||[]).filter(isPrem);
+  const tag=prem.length?`<div class="premtag">★ ${esc(prem[0])}${prem.length>1?' +'+(prem.length-1):''}</div>`:'';
+  let inner;
+  if(st.tab==='f'&&plan){
+    inner=`<img class="contain" src="${esc(srcOf(plan))}" data-full="${esc(srcOf(plan))}" alt="floor plan">`;
+  } else if(ph.length){
+    if(st.idx>=ph.length) st.idx=0;
+    const src=srcOf(ph[st.idx]);
+    inner=`<img class="cover" src="${esc(src)}" data-full="${esc(src)}" alt="photo">`
+      +(ph.length>1?`<button class="nav-b prev" data-i="${i}" data-d="-1">‹</button><button class="nav-b next" data-i="${i}" data-d="1">›</button>
+        <div class="dots">${ph.map((_,k)=>`<i class="${k===st.idx?'on':''}"></i>`).join('')}</div>`:'');
+  } else {
+    inner=`<div class="none"><b>Drag photos here</b> from the listing tab or Finder<br>— or click this card and press ⌘V —</div>`;
+  }
+  const tabs=hasTabs?`<div class="tabs">
+      <button class="${st.tab==='p'?'on':''}" data-i="${i}" data-tab="p">Photos${ph.length>1?' ('+ph.length+')':''}</button>
+      <button class="${st.tab==='f'?'on':''}" data-i="${i}" data-tab="f">Floor plan</button></div>`:'';
+  return `<div class="media">${inner}${tabs}${link}${hasTabs?'':tag}</div>`;
+}
+function specsHTML(a){
+  const b=[];
+  if(a.beds) b.push(`<b>${esc(a.beds)}</b>`);
+  if(a.baths) b.push(`${esc(a.baths)} bath`);
+  if(a.sqft) b.push(`${(+a.sqft).toLocaleString()} ft²`);
+  if(a.floor) b.push(`${esc(a.floor)}<sup>th</sup> floor`);
+  if(a.sqft&&a.rent) b.push(`$${(netRent(a)/+a.sqft).toFixed(2)}/ft²`);
+  return `<div class="specs">${b.join('<span class="dot">·</span>')}</div>`;
+}
+function chipsHTML(a){
+  const f=a.features||[]; if(!f.length) return '';
+  const s=[...f].sort((x,y)=>(isPrem(y)?1:0)-(isPrem(x)?1:0));
+  return `<div class="chips">${s.map(x=>`<span class="chip ${isPrem(x)?'prem':''}">${esc(x)}</span>`).join('')}</div>`;
+}
+function card(a,i,m,rank,count){
+  const nr=netRent(a), t=total(a), pct=m?t/m*100:0, left=m-t;
+  const v=verdict(pct), free=+a.free||0;
+  const rankLbl=rank===1?'★ #1 Cheapest':(rank===count&&count>1?'#'+rank+' Priciest':'#'+rank);
+  const pros=(a.pros||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
+  const cons=(a.cons||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
+  return `<div class="apt" style="border-top-color:${v.color}">
+    <div class="rank ${rank===1?'top':''}">${rankLbl}</div>
+    <button class="del" data-i="${i}" title="Remove">×</button>
+    ${mediaHTML(a,i)}
+    <div class="body">
+      <h2>${esc(a.name||'Apartment')}</h2>
+      ${specsHTML(a)}${chipsHTML(a)}
+      <div class="hero">
+        <div class="cell" style="border-color:rgba(78,161,255,.4)">
+          <div class="k">Total / month</div>
+          <div class="val" style="color:var(--accent)">${money(t)}</div>
+          <div class="sub2">all-in housing</div>
+        </div>
+        <div class="cell pct" style="border-color:${v.color};background:${v.color}14">
+          <div class="k">% of take-home</div>
+          <div class="val" style="color:${v.color}">${pct.toFixed(1)}<span class="u">%</span></div>
+          <div class="sub2" style="color:${v.color};font-weight:700">${v.label}</div>
+        </div>
+      </div>
+      <div class="row"><span>${free>0?`Rent (net-eff, ${free} mo free)`:'Base rent'}</span><span class="v">${money(nr)}</span></div>
+      <div class="row"><span>Gym / amenities</span><span class="v">${money(+a.gym||0)}</span></div>
+      <div class="row"><span>Electricity</span><span class="v">${money(+a.elec||0)}</span></div>
+      <div class="row"><span>Renter's insurance</span><span class="v">${money(+a.ins||0)}</span></div>
+      <div class="row tot"><span>Total housing /mo</span><span class="v">${money(t)}</span></div>
+      <div class="gauge"><i style="width:${Math.min(pct/50*100,100)}%;background:${v.color}"></i></div>
+      <div class="gaugelbl"><span>${pct.toFixed(1)}% of take-home</span><span>target ≤40%</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="k">Left over /mo</div><div class="n">${money(left)}</div></div>
+        <div class="metric"><div class="k">Left over /yr</div><div class="n">${money(left*12)}</div></div>
+      </div>
+      <div class="pc"><div class="pros"><h4>Pros</h4><ul>${pros}</ul></div>
+        <div class="cons"><h4>Cons</h4><ul>${cons}</ul></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn ghost sm editBtn" data-i="${i}" style="flex:1">Edit</button>
+        <button class="btn ghost sm archiveBtn" data-i="${i}" style="flex:1">${a.archived?'↩ Move to shortlist':'✕ Not interested'}</button>
+      </div>
+    </div></div>`;
+}
+let showArchived=false;
+function renderCards(){
+  const m=monthlyNet(), el=$('cards');
+  const active=[...apts.keys()].filter(i=>!apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
+  const archived=[...apts.keys()].filter(i=>apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
+
+  if(!apts.length){ el.innerHTML='<div class="empty">No apartments yet — add one below.</div>'; }
+  else if(!active.length){ el.innerHTML='<div class="empty">Nothing in your shortlist. Move something back, or add one below.</div>'; }
+  else el.innerHTML=active.map((i,idx)=>card(apts[i],i,m,idx+1,active.length)).join('');
+
+  // archived section
+  $('noWrap').style.display=archived.length?'block':'none';
+  $('noCount').textContent=archived.length?`(${archived.length})`:'';
+  $('noToggle').textContent=showArchived?'Hide':'Show';
+  const noEl=$('noCards');
+  noEl.style.display=showArchived?'grid':'none';
+  if(showArchived) noEl.innerHTML=archived.map(i=>card(apts[i],i,m,0,0)).join('');
+  else noEl.innerHTML='';
+
+  wireCards(el); if(showArchived) wireCards(noEl);
+}
+function wireCards(el){
+  el.querySelectorAll('.del').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation(); const i=+b.dataset.i; apts.splice(i,1); view={};
+    if(editing===i) cancelEdit(); save(); await gcBlobs(); renderAll();
+  });
+  el.querySelectorAll('.editBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();startEdit(+b.dataset.i);});
+  el.querySelectorAll('.archiveBtn').forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const i=+b.dataset.i;
+    apts[i].archived=!apts[i].archived;
+    if(apts[i].archived) showArchived=true;   // reveal so the move is visible
+    save(); renderAll();
+  });
+  el.querySelectorAll('.tabs button').forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const i=+b.dataset.i; view[i]=view[i]||{tab:'p',idx:0}; view[i].tab=b.dataset.tab; renderCards();
+  });
+  el.querySelectorAll('.nav-b').forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const i=+b.dataset.i,d=+b.dataset.d,n=(apts[i].photos||[]).length;
+    view[i]=view[i]||{tab:'p',idx:0}; view[i].idx=(view[i].idx+d+n)%n; renderCards();
+  });
+  el.querySelectorAll('.media img').forEach(img=>img.onclick=e=>{
+    e.stopPropagation(); $('lbimg').src=img.dataset.full; $('lb').classList.add('on');
+  });
+  el.querySelectorAll('.apt').forEach(c=>{
+    const i=+c.querySelector('.del').dataset.i;
+    const md=c.querySelector('.media'); if(md) wireDrop(md,i);
+    c.onclick=e=>{ if(e.target.closest('a')) return; setFocus(i,c); };
+    if(focusCard===i) c.classList.add('focus');
+  });
+}
+$('noToggle').onclick=()=>{ showArchived=!showArchived; renderCards(); };
+async function renderAll(){ renderIncome(); renderBands(); await refreshBlobURLs(); renderCards(); showStorage(); }
+
+/* drag/drop + paste */
+function setFocus(i,elm){ focusCard=i;
+  document.querySelectorAll('.apt').forEach(x=>x.classList.remove('focus')); if(elm) elm.classList.add('focus'); }
+function urlsFromTransfer(dt){
+  let urls=[]; const html=dt.getData('text/html');
+  if(html){ try{ const d=new DOMParser().parseFromString(html,'text/html');
+    urls=[...d.querySelectorAll('img')].map(x=>x.src).filter(u=>/^https?:/.test(u)); }catch(e){} }
+  if(!urls.length){ const u=(dt.getData('text/uri-list')||dt.getData('text/plain')||'').trim();
+    if(/^https?:/.test(u)) urls=[u]; }
+  return urls;
+}
+async function addPhotos(i,urls,files){
+  try{ const refs=[]; for(const f of files) refs.push(await fileToRef(f));
+    const a=apts[i]; a.photos=[...(a.photos||[]),...urls,...refs];
+    view[i]={tab:'p',idx:Math.max(0,a.photos.length-1)};
+    save(); await renderAll();
+  }catch(e){ alert('Could not read that image.'); }
+}
+function wireDrop(el,i){
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drop');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drop'));
+  el.addEventListener('drop',e=>{
+    e.preventDefault(); el.classList.remove('drop');
+    const dt=e.dataTransfer;
+    const files=[...(dt.files||[])].filter(f=>f.type.startsWith('image/'));
+    const urls=files.length?[]:urlsFromTransfer(dt);
+    if(files.length||urls.length) addPhotos(i,urls,files);
+  });
+}
+document.addEventListener('paste',e=>{
+  if(focusCard===null) return;
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const cd=e.clipboardData;
+  const files=[...(cd.files||[])].filter(f=>f.type.startsWith('image/'));
+  const txt=(cd.getData('text/plain')||'').trim();
+  const urls=(!files.length&&/^https?:\/\/\S+\.(jpg|jpeg|png|webp|gif|avif)(\?\S*)?$/i.test(txt))?[txt]:[];
+  if(files.length||urls.length){ e.preventDefault(); addPhotos(focusCard,urls,files); }
+});
+$('lbx').onclick=()=>$('lb').classList.remove('on');
+$('lb').onclick=e=>{ if(e.target.id==='lb') $('lb').classList.remove('on'); };
+
+/* add / edit */
+const setForm=o=>{ $('addPanel').classList.toggle('on',o); $('addToggle').textContent=o?'– Hide form':'+ Add an apartment'; };
+$('addToggle').onclick=()=>setForm(!$('addPanel').classList.contains('on'));
+function startEdit(i){
+  if(location.hash.startsWith('#/pay')) location.hash='#/';
+  editing=i; const a=apts[i], f=$('addForm');
+  f.name.value=a.name||''; f.rent.value=a.rent||0; f.gym.value=a.gym||0;
+  f.elec.value=a.elec||0; f.ins.value=a.ins||0; f.free.value=a.free||0; f.lease.value=a.lease||12;
+  f.beds.value=a.beds||'Studio'; f.baths.value=a.baths||'1';
+  f.sqft.value=a.sqft||''; f.floor.value=a.floor||'';
+  f.pros.value=(a.pros||[]).join('\n'); f.cons.value=(a.cons||[]).join('\n');
+  f.listing.value=a.listing||'';
+  f.photoUrls.value=(a.photos||[]).filter(u=>!isRef(u)).join('\n');
+  f.planUrl.value=isRef(a.floorplan)?'':(a.floorplan||'');
+  f.photoFiles.value=''; f.planFile.value='';
+  const known=[...PREM,...STD];
+  picked=new Set((a.features||[]).filter(x=>known.includes(x)));
+  f.custom.value=(a.features||[]).filter(x=>!known.includes(x)).join(', ');
+  renderPicker(); setForm(true);
+  $('submitBtn').textContent='Save changes'; $('cancelEdit').style.display='inline-block';
+  setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'center'});f.name.focus();},60);
+}
+function cancelEdit(){
+  editing=null; const f=$('addForm'); f.reset();
+  f.elec.value=80; f.ins.value=15; f.gym.value=0; f.free.value=0; f.lease.value=12;
+  picked=new Set(); renderPicker(); setForm(false);
+  $('submitBtn').textContent='+ Add apartment'; $('cancelEdit').style.display='none';
+}
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target, btn=$('submitBtn'), old=btn.textContent;
+  btn.textContent='Saving…'; btn.disabled=true;
+  try{
+    const prev=editing!==null?apts[editing]:{};
+    const keep=$('keepImgs').checked&&editing!==null;
+    const refs=[]; for(const x of [...(f.photoFiles.files||[])]) refs.push(await fileToRef(x));
+    const urls=splitLines(f.photoUrls.value);
+    let photos=[...urls,...refs];
+    if(!photos.length&&keep) photos=prev.photos||[];
+    else if(keep&&!refs.length&&urls.length) photos=[...urls,...((prev.photos||[]).filter(isRef))];
+    let floorplan=f.planUrl.value.trim();
+    if(f.planFile.files&&f.planFile.files[0]) floorplan=await imgToRef(f.planFile.files[0],2000,.85);
+    if(!floorplan&&keep) floorplan=prev.floorplan||'';
+    const data={ name:f.name.value, beds:f.beds.value, baths:f.baths.value,
+      sqft:f.sqft.value?+f.sqft.value:'', floor:f.floor.value?+f.floor.value:'',
+      rent:+f.rent.value, gym:+f.gym.value, elec:+f.elec.value, ins:+f.ins.value,
+      free:+f.free.value, lease:+f.lease.value, features:[...picked,...splitList(f.custom.value)],
+      photos, floorplan, listing:f.listing.value.trim(),
+      pros:splitList(f.pros.value), cons:splitList(f.cons.value) };
+    if(editing!==null) apts[editing]=data; else apts.push(data);
+    view={}; save(); cancelEdit(); await gcBlobs(); await renderAll();
+  }catch(err){ alert('Could not save — check the images.'); btn.textContent=old; }
+  finally{ btn.disabled=false; }
+});
+$('cancelEdit').onclick=cancelEdit;
+$('clearAll').onclick=async()=>{ if(confirm('Remove all apartments?')){apts=[];view={};save();await gcBlobs();renderAll();} };
+['net','freq','loan','loanOn'].forEach(id=>$(id).addEventListener('input',()=>{saveIncome();renderAll();}));
+
+/* export / import */
+const blobToDataURL=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b);});
+$('exportBtn').onclick=async()=>{
+  const out=JSON.parse(JSON.stringify(apts));
+  for(const a of out){
+    a.photos=await Promise.all((a.photos||[]).map(async p=>isRef(p)?await blobToDataURL(await dbGet('blobs',p)):p));
+    if(isRef(a.floorplan)) a.floorplan=await blobToDataURL(await dbGet('blobs',a.floorplan));
+  }
+  const pay={version:5, exported:new Date().toISOString(),
+    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}, apartments:out};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(pay)],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url; a.download='apartment-dashboard-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(url);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const p=JSON.parse(await f.text()); const arr=p.apartments||p;
+    for(const a of arr){
+      a.photos=await Promise.all((a.photos||[]).map(async x=>/^data:/.test(x)?await storeBlob(dataURLtoBlob(x)):x));
+      if(/^data:/.test(a.floorplan||'')) a.floorplan=await storeBlob(dataURLtoBlob(a.floorplan));
+    }
+    if(p.income){ $('net').value=p.income.net; $('freq').value=p.income.freq;
+      $('loan').value=p.income.loan; $('loanOn').checked=!!p.income.loanOn; }
+    apts=arr; view={}; save(); await gcBlobs(); await renderAll();
+    alert('Imported '+arr.length+' apartment'+(arr.length===1?'':'s')+'.');
+  }catch(err){ alert('That file could not be read.'); }
+  e.target.value='';
+};
+
+/* init */
+(async function init(){
+  route();
+  try{ db=await openDB(); }
+  catch(e){ alert('This browser is blocking IndexedDB. Try Chrome, or serve the file locally.'); return; }
+  try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  let meta=null, inc=null;
+  try{ meta=await dbGet('kv','apts'); inc=await dbGet('kv','income'); }catch(e){}
+  if(!meta){ meta=await migrateFromLS(); if(meta) await dbPut('kv','apts',meta); }
+  apts=meta||defaults();
+  if(inc) applyIncome(inc);
+  renderAuth();
+  if(CLOUD){ try{ await initCloud(); renderAuth(); if(user) await hydrateFromCloud(); }
+             catch(e){ console.warn('cloud init failed — running local',e); } }
+  renderPicker(); await renderAll();
+})();
+</script>
+</body>
+</html>
