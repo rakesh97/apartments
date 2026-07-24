@@ -263,6 +263,9 @@
       <div class="fld small"><label>Loan payback / check</label><input id="loan" type="number" value="342.96" step="1">
         <label class="chk"><input id="loanOn" type="checkbox"> loans paid off</label>
       </div>
+      <div class="fld small"><label>Gym reimbursement /mo</label><input id="gymReimb" type="number" value="0" step="1" placeholder="0">
+        <label class="chk" style="pointer-events:none;visibility:hidden">spacer</label>
+      </div>
       <div class="readout">
         <div class="lbl">Monthly take-home</div>
         <div class="big" id="moNet">$9,604</div>
@@ -320,7 +323,8 @@ let sb=null, user=null, pushT=null, cloudLoaded=false;
 
 function applyIncome(inc){ if(!inc) return;
   if(inc.net!=null)$('net').value=inc.net; if(inc.freq!=null)$('freq').value=inc.freq;
-  if(inc.loan!=null)$('loan').value=inc.loan; $('loanOn').checked=!!inc.loanOn; }
+  if(inc.loan!=null)$('loan').value=inc.loan; $('loanOn').checked=!!inc.loanOn;
+  if(inc.gymReimb!=null)$('gymReimb').value=inc.gymReimb; }
 
 async function initCloud(){
   const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
@@ -357,7 +361,7 @@ function cloudPush(){
   pushT=setTimeout(async()=>{
     try{
       const payload={apts:JSON.parse(JSON.stringify(apts)),
-        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}};
+        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}};
       const {error}=await sb.from('boards').upsert({id:user.id,data:payload,updated_at:new Date().toISOString()});
       if(error) console.warn('sync',error);
     }catch(e){ console.warn('sync',e); }
@@ -433,7 +437,7 @@ function save(){
   saveIncome();
 }
 function saveIncome(){
-  dbPut('kv','income',{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}).catch(()=>{});
+  dbPut('kv','income',{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}).catch(()=>{});
   cloudPush();
 }
 async function showStorage(){
@@ -499,7 +503,11 @@ function verdict(p){
 const splitList=t=>(t||'').split(/\n|,/).map(s=>s.trim()).filter(Boolean);
 const splitLines=t=>(t||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
 const netRent=a=>{const l=+a.lease||12,f=+a.free||0;return (+a.rent||0)*(l-f)/l;};
-const total=a=>netRent(a)+(+a.gym||0)+(+a.elec||0)+(+a.ins||0);
+const gymReimb=()=>+$('gymReimb').value||0;
+/* reimbursement offsets the building's gym/amenity fee — never below $0, never more than the fee itself */
+const gymApplied=a=>Math.min(gymReimb(),+a.gym||0);
+const gymNet=a=>(+a.gym||0)-gymApplied(a);
+const total=a=>netRent(a)+gymNet(a)+(+a.elec||0)+(+a.ins||0);
 function shrinkBlob(file,maxW=1600,q=.82){
   return new Promise((res,rej)=>{
     const r=new FileReader();
@@ -612,7 +620,7 @@ function card(a,i,m,rank,count){
         </div>
       </div>
       <div class="row"><span>${free>0?`Rent (net-eff, ${free} mo free)`:'Base rent'}</span><span class="v">${money(nr)}</span></div>
-      <div class="row"><span>Gym / amenities</span><span class="v">${money(+a.gym||0)}</span></div>
+      <div class="row"><span>Gym / amenities${gymApplied(a)>0?` <span style="color:var(--good)">(–${money(gymApplied(a))} reimb)</span>`:''}</span><span class="v">${money(gymNet(a))}</span></div>
       <div class="row"><span>Electricity</span><span class="v">${money(+a.elec||0)}</span></div>
       <div class="row"><span>Renter's insurance</span><span class="v">${money(+a.ins||0)}</span></div>
       <div class="row tot"><span>Total housing /mo</span><span class="v">${money(t)}</span></div>
@@ -780,7 +788,7 @@ $('addForm').addEventListener('submit',async e=>{
 });
 $('cancelEdit').onclick=cancelEdit;
 $('clearAll').onclick=async()=>{ if(confirm('Remove all apartments?')){apts=[];view={};save();await gcBlobs();renderAll();} };
-['net','freq','loan','loanOn'].forEach(id=>$(id).addEventListener('input',()=>{saveIncome();renderAll();}));
+['net','freq','loan','loanOn','gymReimb'].forEach(id=>$(id).addEventListener('input',()=>{saveIncome();renderAll();}));
 
 /* export / import */
 const blobToDataURL=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b);});
@@ -791,7 +799,7 @@ $('exportBtn').onclick=async()=>{
     if(isRef(a.floorplan)) a.floorplan=await blobToDataURL(await dbGet('blobs',a.floorplan));
   }
   const pay={version:5, exported:new Date().toISOString(),
-    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked}, apartments:out};
+    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}, apartments:out};
   const url=URL.createObjectURL(new Blob([JSON.stringify(pay)],{type:'application/json'}));
   const a=document.createElement('a');
   a.href=url; a.download='apartment-dashboard-backup-'+new Date().toISOString().slice(0,10)+'.json';
