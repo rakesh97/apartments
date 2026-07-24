@@ -796,21 +796,37 @@ $('exportBtn').onclick=async()=>{
   a.href=url; a.download='apartment-dashboard-backup-'+new Date().toISOString().slice(0,10)+'.json';
   a.click(); URL.revokeObjectURL(url);
 };
+/* turn an imported image (data: URL or http URL) into whatever this device uses:
+   a synced Supabase URL when signed in, otherwise a local IndexedDB blob */
+async function ingestImg(x){
+  if(!x||!/^data:/.test(x)) return x;      // already a URL — keep as-is (syncs fine)
+  const blob=dataURLtoBlob(x);
+  if(CLOUD&&user) return await cloudUpload(blob);
+  return await storeBlob(blob);
+}
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
+  const btn=$('importBtn'), old=btn.textContent;
   try{
     const p=JSON.parse(await f.text()); const arr=p.apartments||p;
-    for(const a of arr){
-      a.photos=await Promise.all((a.photos||[]).map(async x=>/^data:/.test(x)?await storeBlob(dataURLtoBlob(x)):x));
-      if(/^data:/.test(a.floorplan||'')) a.floorplan=await storeBlob(dataURLtoBlob(a.floorplan));
+    if(!Array.isArray(arr)) throw new Error('bad file');
+    let mode='replace';
+    if(apts.length){
+      const merge=confirm(`This file has ${arr.length} apartment${arr.length===1?'':'s'}.\n\nOK = ADD them to your ${apts.length} current one${apts.length===1?'':'s'} (merge)\nCancel = REPLACE everything with the imported file`);
+      mode=merge?'merge':'replace';
     }
-    if(p.income){ $('net').value=p.income.net; $('freq').value=p.income.freq;
-      $('loan').value=p.income.loan; $('loanOn').checked=!!p.income.loanOn; }
-    apts=arr; view={}; save(); await gcBlobs(); await renderAll();
-    alert('Imported '+arr.length+' apartment'+(arr.length===1?'':'s')+'.');
+    btn.textContent=(CLOUD&&user)?'Uploading photos\u2026':'Importing\u2026'; btn.disabled=true;
+    for(const a of arr){
+      a.photos=await Promise.all((a.photos||[]).map(ingestImg));
+      if(a.floorplan) a.floorplan=await ingestImg(a.floorplan);
+    }
+    if(p.income) applyIncome(p.income);
+    apts=(mode==='merge')?[...apts,...arr]:arr;
+    view={}; save(); await gcBlobs(); await renderAll();
+    alert('Imported '+arr.length+' apartment'+(arr.length===1?'':'s')+((CLOUD&&user)?' and synced to the cloud.':'.'));
   }catch(err){ alert('That file could not be read.'); }
-  e.target.value='';
+  finally{ btn.textContent=old; btn.disabled=false; e.target.value=''; }
 };
 
 /* init */
