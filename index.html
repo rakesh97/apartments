@@ -280,6 +280,7 @@
       <span class="txt" id="stTxt">calculating…</span>
       <button class="btn ghost sm" id="exportBtn">Export backup</button>
       <button class="btn ghost sm" id="importBtn">Import</button>
+      <button class="btn ghost sm" id="migrateBtn" title="Upload photos stored only in this browser to the cloud so they show on all devices">Migrate local photos \u2192 cloud</button>
       <input type="file" id="importFile" accept="application/json" style="display:none">
     </div>
     <div class="foot">
@@ -828,6 +829,39 @@ $('importFile').onchange=async e=>{
   }catch(err){ alert('That file could not be read.'); }
   finally{ btn.textContent=old; btn.disabled=false; e.target.value=''; }
 };
+
+/* one-time migration: push photos that live only in THIS browser's IndexedDB
+   up to Supabase, and rewrite their references to synced public URLs.
+   Safe to run on any device — it only touches blobs it can actually find here. */
+async function migrateLocalPhotos(){
+  if(!(CLOUD&&user)){ alert('Sign in first (\u2601 Synced in the top bar) so the photos have somewhere to go.'); return; }
+  let refCount=0;
+  apts.forEach(a=>{ (a.photos||[]).forEach(p=>{if(isRef(p))refCount++;}); if(isRef(a.floorplan))refCount++; });
+  if(!refCount){ alert('No local-only photos on this device \u2014 nothing to migrate.'); return; }
+  const btn=$('migrateBtn'), o=btn.textContent; btn.disabled=true;
+  const map=new Map(); let done=0, missing=0;
+  async function conv(ref){
+    if(map.has(ref)) return map.get(ref);
+    const blob=await dbGet('blobs',ref);
+    if(!blob){ missing++; return null; }
+    btn.textContent=`Uploading ${done+1}/${refCount}\u2026`;
+    try{ const url=await cloudUpload(blob); map.set(ref,url); done++; return url; }
+    catch(e){ console.warn('upload failed',e); return null; }
+  }
+  for(const a of apts){
+    if(a.photos) for(let i=0;i<a.photos.length;i++){
+      if(!isRef(a.photos[i])) continue;
+      const url=await conv(a.photos[i]); if(url) a.photos[i]=url;
+    }
+    if(isRef(a.floorplan)){ const url=await conv(a.floorplan); if(url) a.floorplan=url; }
+  }
+  save(); await gcBlobs(); await renderAll();
+  btn.textContent=o; btn.disabled=false;
+  alert(`Migrated ${done} photo${done===1?'':'s'} to the cloud.`+
+    (missing?` ${missing} weren't stored on this device \u2014 open this button on the machine where those show, too.`
+            :' They now sync to every device.'));
+}
+$('migrateBtn').onclick=migrateLocalPhotos;
 
 /* init */
 (async function init(){
