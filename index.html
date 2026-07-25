@@ -185,6 +185,17 @@
   .super.space{background:rgba(143,209,79,.18);color:var(--ok);}
   .super.amen{background:rgba(245,196,81,.16);color:var(--gold);}
   .super.miss{background:rgba(255,107,107,.16);color:var(--bad);}
+  .super.cur{background:rgba(245,196,81,.18);color:var(--gold);border:1px solid rgba(245,196,81,.5);}
+
+  /* current-home highlight + cost comparison banner */
+  .apt.homecard{box-shadow:0 0 0 2px var(--gold);}
+  .apt.homecard.focus{box-shadow:0 0 0 2px var(--gold),0 0 0 4px var(--accent);}
+  .cmp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:-.1px;}
+  .cmp .yr{font-weight:600;font-size:11px;opacity:.85;white-space:nowrap;}
+  .cmp.save{background:rgba(55,201,138,.14);color:var(--good);}
+  .cmp.more{background:rgba(255,107,107,.14);color:var(--bad);}
+  .cmp.same{background:var(--card2);color:var(--muted);}
+  .btn.curon{background:linear-gradient(135deg,var(--gold),#e0a92e);color:#3a2a05;border-color:var(--gold);}
 
   /* preferences panel */
   .prefs{display:flex;flex-direction:column;gap:18px;}
@@ -236,6 +247,7 @@
   /* compact tiles */
   .compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
   .ctile{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  .ctile.homecard{box-shadow:0 0 0 2px var(--gold);}
   .cthumb{position:relative;height:150px;background:#0a0e17;}
   .cthumb img{width:100%;height:100%;object-fit:cover;display:block;}
   .cthumb .nothumb{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;}
@@ -249,7 +261,7 @@
   .cmoney i{font-size:12px;font-weight:600;color:var(--muted);font-style:normal;margin-left:2px;}
   .cverd{font-size:12.5px;font-weight:700;text-align:right;}
   .cprem{font-size:12px;color:var(--gold);font-weight:600;}
-  .cact{display:flex;gap:6px;margin-top:4px;}
+  .cact{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
   .cact .btn{flex:1;text-align:center;text-decoration:none;}
 </style>
 </head>
@@ -623,7 +635,7 @@ async function migrateFromLS(){
   return arr;
 }
 const defaults=()=>[
-  {name:'Current — 44th floor', beds:'Studio', baths:'1', sqft:'', floor:44,
+  {name:'Current — 44th floor', beds:'Studio', baths:'1', sqft:'', floor:44, current:true,
    rent:4410, gym:145, elec:80, ins:15, free:0, lease:12,
    features:['Balcony','Skyline view','High floor','Pool','Gym','Rooftop lounge','Sauna','Hot tub','Coworking space','Doorman'],
    photos:[], floorplan:'', listing:'',
@@ -701,6 +713,25 @@ function supersOf(a){
   if(+a.sqft>0&&c.sqftMax===+a.sqft) out.push(['space','Most space']);
   if(featRaw(a)>0&&c.featMax>0&&featRaw(a)>=c.featMax) out.push(['amen','Best features']);
   return out;
+}
+/* ---- "my current home" baseline: exactly one apartment may be flagged ---- */
+const currentApt=()=>apts.find(a=>a.current);
+function setCurrent(i){
+  const was=apts[i].current;
+  apts.forEach(a=>{ delete a.current; });
+  if(!was) apts[i].current=true;                    // click again to clear the flag
+  save(); renderMain();
+}
+/* all-in cost delta vs the current home; null when there's no baseline or a IS the baseline */
+const curDelta=a=>{ const cur=currentApt(); return (!cur||cur===a)?null:total(a)-total(cur); };
+/* full-width banner shown on every non-current card */
+function cmpHTML(a){
+  const d=curDelta(a); if(d===null) return '';
+  if(Math.abs(d)<1) return `<div class="cmp same">≈ Same all-in cost as your current home</div>`;
+  const cheaper=d<0, amt=Math.abs(d);
+  return `<div class="cmp ${cheaper?'save':'more'}">
+    <span>${cheaper?'▼':'▲'} ${money(amt)}/mo ${cheaper?'cheaper than':'more than'} your current home</span>
+    <span class="yr">${cheaper?'save':'+'} ${money(amt*12)}/yr</span></div>`;
 }
 function shrinkBlob(file,maxW=1600,q=.82){
   return new Promise((res,rej)=>{
@@ -791,12 +822,14 @@ function chipsHTML(a){
 function card(a,i,m,rank,count,badges=true){
   const nr=netRent(a), t=total(a), pct=m?t/m*100:0, left=m-t;
   const v=verdict(pct), free=+a.free||0;
-  const supParts=badges?supersOf(a).map(x=>`<span class="super ${x[0]}">${x[1]}</span>`):[];
-  if(badges){ const miss=missingMust(a); if(miss.length) supParts.push(`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`); }
+  const supParts=[];
+  if(a.current) supParts.push('<span class="super cur">⌂ Your current home</span>');
+  if(badges){ supersOf(a).forEach(x=>supParts.push(`<span class="super ${x[0]}">${x[1]}</span>`));
+    const miss=missingMust(a); if(miss.length) supParts.push(`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`); }
   const supHTML=supParts.length?`<div class="supers">${supParts.join('')}</div>`:'';
   const pros=(a.pros||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
   const cons=(a.cons||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
-  return `<div class="apt" style="border-top-color:${v.color}">
+  return `<div class="apt ${a.current?'homecard':''}" style="border-top-color:${v.color}">
     ${rank>=1?`<div class="rank ${rank===1?'top':''}">#${rank}</div>`:''}
     <button class="del" data-i="${i}" title="Remove">×</button>
     ${mediaHTML(a,i)}
@@ -820,6 +853,7 @@ function card(a,i,m,rank,count,badges=true){
           <div class="sub2">out of 100</div>
         </div>`:''}
       </div>
+      ${cmpHTML(a)}
       <div class="row"><span>${free>0?`Rent (net-eff, ${free} mo free)`:'Base rent'}</span><span class="v">${money(nr)}</span></div>
       <div class="row"><span>Gym / amenities${gymApplied(a)>0?` <span style="color:var(--good)">(–${money(gymApplied(a))} reimb)</span>`:''}</span><span class="v">${money(gymNet(a))}</span></div>
       <div class="row"><span>Electricity</span><span class="v">${money(+a.elec||0)}</span></div>
@@ -834,6 +868,7 @@ function card(a,i,m,rank,count,badges=true){
       <div class="pc"><div class="pros"><h4>Pros</h4><ul>${pros}</ul></div>
         <div class="cons"><h4>Cons</h4><ul>${cons}</ul></div></div>
       <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn ghost sm curBtn ${a.current?'curon':''}" data-i="${i}" style="flex:1" title="Use this apartment as the cost baseline others compare against">${a.current?'⌂ Current home':'⌂ Set as current'}</button>
         <button class="btn ghost sm editBtn" data-i="${i}" style="flex:1">Edit</button>
         <button class="btn ghost sm archiveBtn" data-i="${i}" style="flex:1">${a.archived?'↩ Move to shortlist':'✕ Not interested'}</button>
       </div>
@@ -878,15 +913,21 @@ function renderCompare(idx,m){
   const box=$('viewCompare'), c=CTX;
   if(!idx.length){ box.innerHTML=emptyMsg(); return; }
   const maxScore=Math.max(...idx.map(i=>scoreOf(apts[i]))), multi=idx.length>1;
+  const cur=currentApt(), curTotal=cur?total(cur):null;
   const rows=idx.map(i=>{
     const a=apts[i], t=total(a), pct=m?t/m*100:0, v=verdict(pct), left=m-t;
+    const d=(curTotal!=null&&a!==cur)?t-curTotal:null;
+    const vsCur=a===cur?'<span style="color:var(--gold);font-weight:800">⌂ current</span>'
+      : d===null?'—'
+      : Math.abs(d)<1?'<span style="color:var(--muted)">≈ same</span>'
+      : `<span style="color:${d<0?'var(--good)':'var(--bad)'};font-weight:700">${d<0?'−'+money(-d):'+'+money(d)}</span>`;
     const sq=+a.sqft||0, pp=ppsfOf(a), sc=scoreOf(a), fc=(a.features||[]).length, fr=featRaw(a), miss=missingMust(a);
     const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
     const bT=multi&&t<=c.minTotal+1e-6, bSq=multi&&sq>0&&sq===c.sqftMax,
           bP=multi&&pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6,
           bF=multi&&fr>0&&fr>=c.featMax, bS=multi&&sc>=maxScore;
     return `<tr>
-      <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}</b>${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
+      <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}${a.current?' <span style="color:var(--gold)" title="Your current home">⌂</span>':''}</b>${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
       <td class="${bS?'best':''}"><b>${sc}</b></td>
       <td class="${bT?'best':''}"><b>${money(t)}</b></td>
       <td style="color:${v.color}">${pct.toFixed(1)}%</td>
@@ -895,12 +936,13 @@ function renderCompare(idx,m){
       <td class="${bSq?'best':''}">${sq?sq.toLocaleString():'—'}</td>
       <td class="${bP?'best':''}">${pp!=null?'$'+pp.toFixed(2):'—'}</td>
       <td class="${bT?'best':''}">${money(left)}</td>
+      <td>${vsCur}</td>
       <td class="${bF?'best':''}">${fc||'—'}${miss.length?` <span style="color:var(--bad)" title="Missing: ${esc(miss.join(', '))}">⚠${miss.length}</span>`:''}</td>
-      <td style="white-space:nowrap"><button class="mini" data-act="edit" data-i="${i}" title="Edit">✎</button><button class="mini" data-act="arch" data-i="${i}" title="Not interested">✕</button></td>
+      <td style="white-space:nowrap"><button class="mini" data-act="cur" data-i="${i}" title="Set as current home" style="${a.current?'color:var(--gold);border-color:var(--gold)':''}">⌂</button><button class="mini" data-act="edit" data-i="${i}" title="Edit">✎</button><button class="mini" data-act="arch" data-i="${i}" title="Not interested">✕</button></td>
     </tr>`;
   }).join('');
   box.innerHTML=`<div class="compareWrap"><table class="ctable">
-    <thead><tr><th>Apartment</th><th>Match</th><th>All-in /mo</th><th>% pay</th><th>Verdict</th><th>Layout</th><th>Sq ft</th><th>$ / ft²</th><th>Left /mo</th><th>Features</th><th></th></tr></thead>
+    <thead><tr><th>Apartment</th><th>Match</th><th>All-in /mo</th><th>% pay</th><th>Verdict</th><th>Layout</th><th>Sq ft</th><th>$ / ft²</th><th>Left /mo</th><th>vs Current</th><th>Features</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
   wireActions(box);
 }
@@ -910,16 +952,24 @@ function compactTile(a,i,m){
   const sup=supersOf(a), miss=missingMust(a);
   const prem=[...(a.features||[])].filter(f=>weightOf(f)>0).sort((x,y)=>weightOf(y)-weightOf(x))[0];
   const supHTML=(sup.length||miss.length)?`<div class="supers">${sup.map(s=>`<span class="super ${s[0]}">${s[1]}</span>`).join('')}${miss.length?`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`:''}</div>`:'';
-  return `<div class="ctile" style="border-top-color:${v.color}">
+  let cmpLine='';
+  if(a.current) cmpLine='<div class="cprem" style="color:var(--gold)">⌂ Your current home · baseline</div>';
+  else { const d=curDelta(a);
+    if(d!==null) cmpLine = Math.abs(d)<1
+      ? '<div class="cspecs">≈ same all-in cost as current</div>'
+      : `<div class="cspecs" style="color:${d<0?'var(--good)':'var(--bad)'};font-weight:700">${d<0?'▼ '+money(-d)+'/mo cheaper':'▲ '+money(d)+'/mo more'} vs current</div>`;
+  }
+  return `<div class="ctile ${a.current?'homecard':''}" style="border-top-color:${v.color}">
     <div class="cthumb">${src?`<img src="${esc(src)}" alt="">`:'<div class="nothumb">No photo yet</div>'}
       <span class="cbadge" style="background:${v.color}" title="Match score out of 100">${scoreOf(a)}<i>MATCH</i></span></div>
     <div class="cbody">
-      <div class="ctop"><b>${esc(a.name||'Apartment')}</b></div>
+      <div class="ctop"><b>${a.current?'⌂ ':''}${esc(a.name||'Apartment')}</b></div>
       <div class="cspecs">${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}${a.sqft?' · '+(+a.sqft).toLocaleString()+' ft²':''}${a.floor?' · '+esc(a.floor)+'F':''}</div>
       <div class="cnums"><span class="cmoney">${money(t)}<i>/mo</i></span><span class="cverd" style="color:${v.color}">${pct.toFixed(1)}% · ${v.label}</span></div>
+      ${cmpLine}
       ${prem?`<div class="cprem">★ ${esc(prem)}</div>`:''}
       ${supHTML}
-      <div class="cact"><button class="btn ghost sm" data-act="edit" data-i="${i}">Edit</button><button class="btn ghost sm" data-act="arch" data-i="${i}">${a.archived?'↩ Restore':'✕ Not interested'}</button>${a.listing?`<a class="btn ghost sm" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div>
+      <div class="cact"><button class="btn ghost sm ${a.current?'curon':''}" data-act="cur" data-i="${i}" title="Set as current home">⌂</button><button class="btn ghost sm" data-act="edit" data-i="${i}">Edit</button><button class="btn ghost sm" data-act="arch" data-i="${i}">${a.archived?'↩ Restore':'✕ Not interested'}</button>${a.listing?`<a class="btn ghost sm" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div>
     </div></div>`;
 }
 function renderCompact(idx,m){
@@ -942,6 +992,7 @@ function wireActions(el){
   el.querySelectorAll('[data-act]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation(); const i=+b.dataset.i, act=b.dataset.act;
     if(act==='edit') startEdit(i);
+    else if(act==='cur') setCurrent(i);
     else if(act==='arch'){ apts[i].archived=!apts[i].archived; if(apts[i].archived) showArchived=true; save(); renderMain(); }
     else if(act==='del'){ apts.splice(i,1); view={}; if(editing===i) cancelEdit(); save(); await gcBlobs(); renderMain(); }
   });
@@ -951,6 +1002,7 @@ function wireCards(el){
     e.stopPropagation(); const i=+b.dataset.i; apts.splice(i,1); view={};
     if(editing===i) cancelEdit(); save(); await gcBlobs(); renderAll();
   });
+  el.querySelectorAll('.curBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setCurrent(+b.dataset.i);});
   el.querySelectorAll('.editBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();startEdit(+b.dataset.i);});
   el.querySelectorAll('.archiveBtn').forEach(b=>b.onclick=e=>{
     e.stopPropagation(); const i=+b.dataset.i;
