@@ -138,13 +138,12 @@
   .del{position:absolute;top:8px;right:8px;background:rgba(10,14,23,.82);border:1px solid rgba(255,255,255,.18);color:#cfd7e6;font-size:15px;cursor:pointer;line-height:1;width:28px;height:28px;border-radius:50%;z-index:4;}
   .del:hover{color:#fff;background:var(--bad);border-color:var(--bad);}
 
-  .hero{display:flex;gap:10px;margin:0 0 12px;}
-  .hero .cell{flex:1;min-width:0;padding:12px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);}
-  .hero .cell.pct{text-align:right;}
-  .hero .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
-  .hero .val{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.8px;line-height:1.1;margin-top:5px;}
-  .hero .val .u{font-size:15px;font-weight:700;}
-  .hero .sub2{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.3px;}
+  .hero{display:flex;gap:8px;margin:0 0 12px;}
+  .hero .cell{flex:1;min-width:0;padding:11px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);overflow:hidden;text-align:left;}
+  .hero .k{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hero .val{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.05;margin-top:5px;white-space:nowrap;}
+  .hero .val .u{font-size:13px;font-weight:700;margin-left:1px;}
+  .hero .sub2{font-size:9.5px;color:var(--muted);margin-top:3px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
   .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;}
   .row .v{font-variant-numeric:tabular-nums;font-weight:600;}
@@ -168,6 +167,75 @@
   .lb.on{display:flex}
   .lb img{max-width:100%;max-height:100%;border-radius:8px;}
   .lb .x{position:absolute;top:18px;right:22px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
+
+  /* view toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:0 0 16px;}
+  .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;}
+  .seg button{background:none;border:none;color:var(--muted);font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;}
+  .seg button:hover{color:var(--ink);}
+  .seg button.on{background:var(--accent);color:#06213f;}
+  .tl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  .toolsel{background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;}
+  .toolsel:focus{outline:none;border-color:var(--accent);}
+
+  /* superlative badges */
+  .supers{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 11px;}
+  .super{font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:.2px;white-space:nowrap;}
+  .super.cheap{background:rgba(55,201,138,.16);color:var(--good);}
+  .super.value{background:rgba(78,161,255,.16);color:var(--accent);}
+  .super.space{background:rgba(143,209,79,.18);color:var(--ok);}
+  .super.amen{background:rgba(245,196,81,.16);color:var(--gold);}
+  .super.miss{background:rgba(255,107,107,.16);color:var(--bad);}
+
+  /* preferences panel */
+  .prefs{display:flex;flex-direction:column;gap:18px;}
+  .prefw{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 26px;}
+  @media(max-width:680px){.prefw{grid-template-columns:1fr}}
+  .wrow{display:flex;align-items:center;gap:12px;}
+  .wrow > label{flex:0 0 118px;font-size:13.5px;color:var(--ink);font-weight:600;}
+  .wrow input[type=range]{flex:1;accent-color:var(--accent);height:5px;cursor:pointer;}
+  .wrow .wv{flex:0 0 44px;text-align:right;font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.3px;}
+  .prefhint{color:var(--muted);font-size:12.5px;margin:-4px 0 2px;line-height:1.5;}
+  .must .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;}
+
+  /* compare table */
+  .compareWrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);}
+  .ctable{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;}
+  .ctable th,.ctable td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;}
+  .ctable tbody tr:last-child th,.ctable tbody tr:last-child td{border-bottom:none;}
+  .ctable thead th{background:var(--card2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700;}
+  .ctable thead th:first-child,.ctable tbody th.stick{position:sticky;left:0;z-index:2;}
+  .ctable thead th:first-child{background:var(--card2);}
+  .ctable tbody th.stick{background:var(--card);text-align:left;font-weight:600;}
+  .ctable tbody tr:hover td,.ctable tbody tr:hover th.stick{background:var(--card2);}
+  .ctable td.best{background:rgba(55,201,138,.13);color:var(--good);}
+  .ctable .cname{display:flex;align-items:center;gap:10px;}
+  .ctable .cname img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;}
+  .ctable .cname .noimg{width:44px;height:44px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:8.5px;color:var(--muted);flex:none;text-align:center;line-height:1.1;}
+  .ctable .cname b{font-size:13.5px;white-space:normal;}
+  .ctable .clink{font-size:11px;color:var(--accent);text-decoration:none;}
+  .ctable .verdict{border:1px solid;}
+  .ctable .mini{background:var(--card2);border:1px solid var(--line);color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:13px;margin-right:4px;}
+  .ctable .mini:hover{color:var(--ink);border-color:var(--accent);}
+
+  /* compact tiles */
+  .compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+  .ctile{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  .cthumb{position:relative;height:150px;background:#0a0e17;}
+  .cthumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cthumb .nothumb{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;}
+  .cbadge{position:absolute;top:9px;left:9px;color:#06213f;font-weight:900;font-size:12.5px;padding:3px 9px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:baseline;gap:3px;}
+  .cbadge i{font-size:8.5px;font-weight:800;font-style:normal;opacity:.8;}
+  .cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;}
+  .ctop b{font-size:15px;}
+  .cspecs{font-size:12px;color:var(--muted);}
+  .cnums{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .cmoney{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .cmoney i{font-size:12px;font-weight:600;color:var(--muted);font-style:normal;margin-left:2px;}
+  .cverd{font-size:12.5px;font-weight:700;text-align:right;}
+  .cprem{font-size:12px;color:var(--gold);font-weight:600;}
+  .cact{display:flex;gap:6px;margin-top:4px;}
+  .cact .btn{flex:1;text-align:center;text-decoration:none;}
 </style>
 </head>
 <body>
@@ -192,8 +260,27 @@
       <a class="edit" href="#/pay">Budget settings →</a>
     </div>
 
-    <h3 class="sec">Your shortlist — ranked cheapest first <button class="btn ghost sm" id="clearAll" style="float:right">Clear all</button></h3>
-    <div class="cards" id="cards"></div>
+    <h3 class="sec">Your shortlist</h3>
+    <div class="toolbar">
+      <div class="seg viewsw">
+        <button data-view="cards" class="on">▦ Cards</button>
+        <button data-view="compare">☰ Compare</button>
+        <button data-view="compact">▤ Tiles</button>
+      </div>
+      <label class="tl" for="sortSel">Sort by</label>
+      <select class="toolsel" id="sortSel">
+        <option value="match">Best match</option>
+        <option value="total">Cheapest all-in</option>
+        <option value="ppsf">Best value / ft²</option>
+        <option value="sqft">Most space</option>
+        <option value="prem">Most premium features</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <button class="btn ghost sm" id="clearAll" style="margin-left:auto">Clear all</button>
+    </div>
+    <div class="cards" id="viewCards"></div>
+    <div id="viewCompare" style="display:none"></div>
+    <div class="compact" id="viewCompact" style="display:none"></div>
 
     <div id="noWrap" style="display:none">
       <h3 class="sec">Not interested
@@ -276,6 +363,21 @@
     <h3 class="sec">Your comfortable housing bands</h3>
     <div class="bands" id="bands"></div>
 
+    <h3 class="sec">What matters to you <button class="btn ghost sm" id="prefReset" style="float:right">Reset to defaults</button></h3>
+    <div class="panel prefs">
+      <div class="prefhint">Set how much each factor counts toward every apartment's <b>Match score</b> (0–100), and pick features you won't compromise on. Cards re-rank instantly.</div>
+      <div class="prefw">
+        <div class="wrow"><label>Affordability</label><input type="range" id="wAfford" min="0" max="100" step="5"><span class="wv" id="wAffordV"></span></div>
+        <div class="wrow"><label>Value ($/ft²)</label><input type="range" id="wValue" min="0" max="100" step="5"><span class="wv" id="wValueV"></span></div>
+        <div class="wrow"><label>Space (sq ft)</label><input type="range" id="wSpace" min="0" max="100" step="5"><span class="wv" id="wSpaceV"></span></div>
+        <div class="wrow"><label>Premium features</label><input type="range" id="wAmen" min="0" max="100" step="5"><span class="wv" id="wAmenV"></span></div>
+      </div>
+      <div class="must">
+        <div class="lbl">Must-haves — an apartment missing any of these takes a Match-score hit &amp; gets a ⚠ flag</div>
+        <div class="picker" id="pkMust"></div>
+      </div>
+    </div>
+
     <h3 class="sec">Storage &amp; backup</h3>
     <div class="storage">
       <span class="pill" id="stPill">IndexedDB</span>
@@ -312,6 +414,11 @@ const isPrem=f=>PREM.includes(f)||PREM_RE.test(f);
 
 let apts=[], view={}, editing=null, picked=new Set(), focusCard=null;
 let db=null, blobURLs=new Map();
+let viewMode='cards', sortKey='match', CTX=null;
+/* your personal priorities — weights (0–100, defaults match the old fixed formula) + hard requirements */
+const MUST_OPTS=['In-unit laundry','Dishwasher','Central AC','Elevator','Doorman','Parking','Pet friendly',
+                 'Balcony','Private outdoor space','Gym','Pool','Walk-in closet','Hardwood floors'];
+let prefs={ w:{afford:42, value:22, space:18, amen:18}, must:[] };
 
 /* ================= cloud sync (Supabase) =================
    Paste your two Supabase values below to turn on cross-device sync.
@@ -361,7 +468,8 @@ function cloudPush(){
   pushT=setTimeout(async()=>{
     try{
       const payload={apts:JSON.parse(JSON.stringify(apts)),
-        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}};
+        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value},
+        prefs:JSON.parse(JSON.stringify(prefs))};
       const {error}=await sb.from('boards').upsert({id:user.id,data:payload,updated_at:new Date().toISOString()});
       if(error) console.warn('sync',error);
     }catch(e){ console.warn('sync',e); }
@@ -377,7 +485,7 @@ async function cloudUpload(blob){
 async function hydrateFromCloud(){
   if(!user||cloudLoaded) return; cloudLoaded=true;
   const remote=await cloudPull();
-  if(remote&&remote.apts&&remote.apts.length){ apts=remote.apts; applyIncome(remote.income); }
+  if(remote&&remote.apts&&remote.apts.length){ apts=remote.apts; applyIncome(remote.income); applyPrefs(remote.prefs); renderPrefsUI(); }
   else { cloudPush(); }   // seed remote from local on first sign-in
   view={}; await renderAll();
 }
@@ -508,6 +616,51 @@ const gymReimb=()=>+$('gymReimb').value||0;
 const gymApplied=a=>Math.min(gymReimb(),+a.gym||0);
 const gymNet=a=>(+a.gym||0)-gymApplied(a);
 const total=a=>netRent(a)+gymNet(a)+(+a.elec||0)+(+a.ins||0);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const premCount=a=>(a.features||[]).filter(isPrem).length;
+const hasFeat=(a,f)=>(a.features||[]).some(x=>String(x).toLowerCase()===String(f).toLowerCase());
+const missingMust=a=>(prefs.must||[]).filter(f=>!hasFeat(a,f));
+const ppsfOf=a=>+a.sqft>0?total(a)/+a.sqft:null;   // all-in cost per square foot
+/* Ranges across the current shortlist — used to score & flag best-in-class */
+function buildCtx(idx,m){
+  const arr=idx.map(i=>apts[i]);
+  const totals=arr.map(total);
+  const ppsfs=arr.map(ppsfOf).filter(x=>x!=null);
+  const sqfts=arr.map(a=>+a.sqft).filter(x=>x>0);
+  const prem=arr.map(premCount);
+  return {m,count:arr.length,
+    minTotal:totals.length?Math.min(...totals):0,
+    ppsfMin:ppsfs.length?Math.min(...ppsfs):null, ppsfMax:ppsfs.length?Math.max(...ppsfs):null,
+    sqftMin:sqfts.length?Math.min(...sqfts):null, sqftMax:sqfts.length?Math.max(...sqfts):null,
+    premMax:prem.length?Math.max(...prem):0};
+}
+/* 0–100 match score: blends affordability, $/ft² value, space, premium features
+   using YOUR weights (prefs.w), then penalizes each unmet must-have by 30%.
+   Missing sqft stays neutral (0.5) so it's neither rewarded nor punished. */
+function scoreOf(a){
+  const c=CTX||{}, m=c.m||monthlyNet();
+  const pct=m?total(a)/m*100:0;
+  const afford=clamp((50-pct)/20,0,1);                       // 30% → 1.0, 50% → 0
+  let value=.5, space=.5;
+  const pp=ppsfOf(a);
+  if(pp!=null&&c.ppsfMax>c.ppsfMin) value=clamp((c.ppsfMax-pp)/(c.ppsfMax-c.ppsfMin),0,1);
+  if(+a.sqft>0&&c.sqftMax>c.sqftMin) space=clamp((+a.sqft-c.sqftMin)/(c.sqftMax-c.sqftMin),0,1);
+  const amen=c.premMax?premCount(a)/c.premMax:0;
+  const W=prefs.w, sum=(W.afford+W.value+W.space+W.amen)||1;
+  const base=(afford*W.afford+value*W.value+space*W.space+amen*W.amen)/sum;
+  const pen=Math.pow(.7, missingMust(a).length);             // each unmet must-have knocks 30% off
+  return Math.round(base*pen*100);
+}
+/* Which "best in shortlist" badges this apartment earns (only when 2+ to compare) */
+function supersOf(a){
+  const c=CTX; if(!c||c.count<2) return [];
+  const out=[], pp=ppsfOf(a);
+  if(total(a)<=c.minTotal+1e-6) out.push(['cheap','★ Cheapest']);
+  if(pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6) out.push(['value','Best value/ft²']);
+  if(+a.sqft>0&&c.sqftMax===+a.sqft) out.push(['space','Most space']);
+  if(premCount(a)>0&&premCount(a)>=c.premMax) out.push(['amen','Most features']);
+  return out;
+}
 function shrinkBlob(file,maxW=1600,q=.82){
   return new Promise((res,rej)=>{
     const r=new FileReader();
@@ -594,30 +747,37 @@ function chipsHTML(a){
   const s=[...f].sort((x,y)=>(isPrem(y)?1:0)-(isPrem(x)?1:0));
   return `<div class="chips">${s.map(x=>`<span class="chip ${isPrem(x)?'prem':''}">${esc(x)}</span>`).join('')}</div>`;
 }
-function card(a,i,m,rank,count){
+function card(a,i,m,rank,count,badges=true){
   const nr=netRent(a), t=total(a), pct=m?t/m*100:0, left=m-t;
   const v=verdict(pct), free=+a.free||0;
-  const rankLbl=rank===1?'★ #1 Cheapest':(rank===count&&count>1?'#'+rank+' Priciest':'#'+rank);
+  const supParts=badges?supersOf(a).map(x=>`<span class="super ${x[0]}">${x[1]}</span>`):[];
+  if(badges){ const miss=missingMust(a); if(miss.length) supParts.push(`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`); }
+  const supHTML=supParts.length?`<div class="supers">${supParts.join('')}</div>`:'';
   const pros=(a.pros||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
   const cons=(a.cons||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>';
   return `<div class="apt" style="border-top-color:${v.color}">
-    <div class="rank ${rank===1?'top':''}">${rankLbl}</div>
+    ${rank>=1?`<div class="rank ${rank===1?'top':''}">#${rank}</div>`:''}
     <button class="del" data-i="${i}" title="Remove">×</button>
     ${mediaHTML(a,i)}
     <div class="body">
       <h2>${esc(a.name||'Apartment')}</h2>
-      ${specsHTML(a)}${chipsHTML(a)}
+      ${specsHTML(a)}${chipsHTML(a)}${supHTML}
       <div class="hero">
         <div class="cell" style="border-color:rgba(78,161,255,.4)">
-          <div class="k">Total / month</div>
+          <div class="k">Total /mo</div>
           <div class="val" style="color:var(--accent)">${money(t)}</div>
-          <div class="sub2">all-in housing</div>
+          <div class="sub2">all-in</div>
         </div>
-        <div class="cell pct" style="border-color:${v.color};background:${v.color}14">
-          <div class="k">% of take-home</div>
+        <div class="cell pct" style="border-color:${v.color}">
+          <div class="k">% of pay</div>
           <div class="val" style="color:${v.color}">${pct.toFixed(1)}<span class="u">%</span></div>
           <div class="sub2" style="color:${v.color};font-weight:700">${v.label}</div>
         </div>
+        ${badges?`<div class="cell pct" style="border-color:rgba(78,161,255,.4)" title="Match score — blends affordability, $/ft² value, space and premium features across your shortlist">
+          <div class="k">Match score</div>
+          <div class="val" style="color:var(--accent)">${scoreOf(a)}</div>
+          <div class="sub2">out of 100</div>
+        </div>`:''}
       </div>
       <div class="row"><span>${free>0?`Rent (net-eff, ${free} mo free)`:'Base rent'}</span><span class="v">${money(nr)}</span></div>
       <div class="row"><span>Gym / amenities${gymApplied(a)>0?` <span style="color:var(--good)">(–${money(gymApplied(a))} reimb)</span>`:''}</span><span class="v">${money(gymNet(a))}</span></div>
@@ -639,25 +799,110 @@ function card(a,i,m,rank,count){
     </div></div>`;
 }
 let showArchived=false;
-function renderCards(){
-  const m=monthlyNet(), el=$('cards');
-  const active=[...apts.keys()].filter(i=>!apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
+const emptyMsg=()=>!apts.length
+  ?'<div class="empty">No apartments yet — add one below.</div>'
+  :'<div class="empty">Nothing in your shortlist. Move something back, or add one below.</div>';
+function sortIdx(idx){
+  const f={
+    match:(x,y)=>scoreOf(apts[y])-scoreOf(apts[x]),
+    total:(x,y)=>total(apts[x])-total(apts[y]),
+    ppsf:(x,y)=>(ppsfOf(apts[x])??Infinity)-(ppsfOf(apts[y])??Infinity),
+    sqft:(x,y)=>(+apts[y].sqft||0)-(+apts[x].sqft||0),
+    prem:(x,y)=>premCount(apts[y])-premCount(apts[x]),
+    name:(x,y)=>String(apts[x].name||'').localeCompare(String(apts[y].name||'')),
+  }[sortKey]||((x,y)=>total(apts[x])-total(apts[y]));
+  return [...idx].sort(f);
+}
+
+/* ---- master dispatch: builds ranges, picks the active view, renders archived ---- */
+function renderMain(){
+  const m=monthlyNet();
+  let idx=[...apts.keys()].filter(i=>!apts[i].archived);
+  CTX=buildCtx(idx,m);
+  idx=sortIdx(idx);
+  $('viewCards').style.display   = viewMode==='cards'   ?'grid' :'none';
+  $('viewCompare').style.display = viewMode==='compare' ?'block':'none';
+  $('viewCompact').style.display = viewMode==='compact' ?'grid' :'none';
+  if(viewMode==='cards')        renderCards(idx,m);
+  else if(viewMode==='compare') renderCompare(idx,m);
+  else                          renderCompact(idx,m);
+  renderArchived(m);
+}
+function renderCards(idx,m){
+  const el=$('viewCards');
+  el.innerHTML=idx.length?idx.map((i,pos)=>card(apts[i],i,m,pos+1,idx.length,true)).join(''):emptyMsg();
+  wireCards(el);
+}
+function renderCompare(idx,m){
+  const box=$('viewCompare'), c=CTX;
+  if(!idx.length){ box.innerHTML=emptyMsg(); return; }
+  const maxScore=Math.max(...idx.map(i=>scoreOf(apts[i]))), multi=idx.length>1;
+  const rows=idx.map(i=>{
+    const a=apts[i], t=total(a), pct=m?t/m*100:0, v=verdict(pct), left=m-t;
+    const sq=+a.sqft||0, pp=ppsfOf(a), sc=scoreOf(a), pc=premCount(a), miss=missingMust(a);
+    const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
+    const bT=multi&&t<=c.minTotal+1e-6, bSq=multi&&sq>0&&sq===c.sqftMax,
+          bP=multi&&pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6,
+          bF=multi&&pc>0&&pc>=c.premMax, bS=multi&&sc>=maxScore;
+    return `<tr>
+      <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}</b>${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
+      <td class="${bS?'best':''}"><b>${sc}</b></td>
+      <td class="${bT?'best':''}"><b>${money(t)}</b></td>
+      <td style="color:${v.color}">${pct.toFixed(1)}%</td>
+      <td><span class="verdict" style="color:${v.color};border-color:${v.color}">${v.label}</span></td>
+      <td>${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}</td>
+      <td class="${bSq?'best':''}">${sq?sq.toLocaleString():'—'}</td>
+      <td class="${bP?'best':''}">${pp!=null?'$'+pp.toFixed(2):'—'}</td>
+      <td class="${bT?'best':''}">${money(left)}</td>
+      <td class="${bF?'best':''}">${pc?'★ '+pc:((a.features||[]).length||'—')}${miss.length?` <span style="color:var(--bad)" title="Missing: ${esc(miss.join(', '))}">⚠${miss.length}</span>`:''}</td>
+      <td style="white-space:nowrap"><button class="mini" data-act="edit" data-i="${i}" title="Edit">✎</button><button class="mini" data-act="arch" data-i="${i}" title="Not interested">✕</button></td>
+    </tr>`;
+  }).join('');
+  box.innerHTML=`<div class="compareWrap"><table class="ctable">
+    <thead><tr><th>Apartment</th><th>Match</th><th>All-in /mo</th><th>% pay</th><th>Verdict</th><th>Layout</th><th>Sq ft</th><th>$ / ft²</th><th>Left /mo</th><th>Features</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+  wireActions(box);
+}
+function compactTile(a,i,m){
+  const t=total(a), pct=m?t/m*100:0, v=verdict(pct);
+  const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
+  const sup=supersOf(a), prem=(a.features||[]).filter(isPrem)[0], miss=missingMust(a);
+  const supHTML=(sup.length||miss.length)?`<div class="supers">${sup.map(s=>`<span class="super ${s[0]}">${s[1]}</span>`).join('')}${miss.length?`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`:''}</div>`:'';
+  return `<div class="ctile" style="border-top-color:${v.color}">
+    <div class="cthumb">${src?`<img src="${esc(src)}" alt="">`:'<div class="nothumb">No photo yet</div>'}
+      <span class="cbadge" style="background:${v.color}" title="Match score out of 100">${scoreOf(a)}<i>MATCH</i></span></div>
+    <div class="cbody">
+      <div class="ctop"><b>${esc(a.name||'Apartment')}</b></div>
+      <div class="cspecs">${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}${a.sqft?' · '+(+a.sqft).toLocaleString()+' ft²':''}${a.floor?' · '+esc(a.floor)+'F':''}</div>
+      <div class="cnums"><span class="cmoney">${money(t)}<i>/mo</i></span><span class="cverd" style="color:${v.color}">${pct.toFixed(1)}% · ${v.label}</span></div>
+      ${prem?`<div class="cprem">★ ${esc(prem)}</div>`:''}
+      ${supHTML}
+      <div class="cact"><button class="btn ghost sm" data-act="edit" data-i="${i}">Edit</button><button class="btn ghost sm" data-act="arch" data-i="${i}">${a.archived?'↩ Restore':'✕ Not interested'}</button>${a.listing?`<a class="btn ghost sm" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div>
+    </div></div>`;
+}
+function renderCompact(idx,m){
+  const box=$('viewCompact');
+  box.innerHTML=idx.length?idx.map(i=>compactTile(apts[i],i,m)).join(''):emptyMsg();
+  wireActions(box);
+}
+function renderArchived(m){
   const archived=[...apts.keys()].filter(i=>apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
-
-  if(!apts.length){ el.innerHTML='<div class="empty">No apartments yet — add one below.</div>'; }
-  else if(!active.length){ el.innerHTML='<div class="empty">Nothing in your shortlist. Move something back, or add one below.</div>'; }
-  else el.innerHTML=active.map((i,idx)=>card(apts[i],i,m,idx+1,active.length)).join('');
-
-  // archived section
   $('noWrap').style.display=archived.length?'block':'none';
   $('noCount').textContent=archived.length?`(${archived.length})`:'';
   $('noToggle').textContent=showArchived?'Hide':'Show';
   const noEl=$('noCards');
   noEl.style.display=showArchived?'grid':'none';
-  if(showArchived) noEl.innerHTML=archived.map(i=>card(apts[i],i,m,0,0)).join('');
-  else noEl.innerHTML='';
-
-  wireCards(el); if(showArchived) wireCards(noEl);
+  noEl.innerHTML=showArchived?archived.map(i=>card(apts[i],i,m,0,0,false)).join(''):'';
+  if(showArchived) wireCards(noEl);
+}
+/* shared edit / archive / delete wiring for compare + compact views */
+function wireActions(el){
+  el.querySelectorAll('[data-act]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation(); const i=+b.dataset.i, act=b.dataset.act;
+    if(act==='edit') startEdit(i);
+    else if(act==='arch'){ apts[i].archived=!apts[i].archived; if(apts[i].archived) showArchived=true; save(); renderMain(); }
+    else if(act==='del'){ apts.splice(i,1); view={}; if(editing===i) cancelEdit(); save(); await gcBlobs(); renderMain(); }
+  });
 }
 function wireCards(el){
   el.querySelectorAll('.del').forEach(b=>b.onclick=async e=>{
@@ -672,11 +917,11 @@ function wireCards(el){
     save(); renderAll();
   });
   el.querySelectorAll('.tabs button').forEach(b=>b.onclick=e=>{
-    e.stopPropagation(); const i=+b.dataset.i; view[i]=view[i]||{tab:'p',idx:0}; view[i].tab=b.dataset.tab; renderCards();
+    e.stopPropagation(); const i=+b.dataset.i; view[i]=view[i]||{tab:'p',idx:0}; view[i].tab=b.dataset.tab; renderMain();
   });
   el.querySelectorAll('.nav-b').forEach(b=>b.onclick=e=>{
     e.stopPropagation(); const i=+b.dataset.i,d=+b.dataset.d,n=(apts[i].photos||[]).length;
-    view[i]=view[i]||{tab:'p',idx:0}; view[i].idx=(view[i].idx+d+n)%n; renderCards();
+    view[i]=view[i]||{tab:'p',idx:0}; view[i].idx=(view[i].idx+d+n)%n; renderMain();
   });
   el.querySelectorAll('.media img').forEach(img=>img.onclick=e=>{
     e.stopPropagation(); $('lbimg').src=img.dataset.full; $('lb').classList.add('on');
@@ -688,8 +933,40 @@ function wireCards(el){
     if(focusCard===i) c.classList.add('focus');
   });
 }
-$('noToggle').onclick=()=>{ showArchived=!showArchived; renderCards(); };
-async function renderAll(){ renderIncome(); renderBands(); await refreshBlobURLs(); renderCards(); showStorage(); }
+$('noToggle').onclick=()=>{ showArchived=!showArchived; renderMain(); };
+async function renderAll(){ renderIncome(); renderBands(); await refreshBlobURLs(); renderMain(); showStorage(); }
+
+/* view + sort controls */
+function setView(v){ viewMode=v; try{localStorage.setItem('aptView',v);}catch(e){}
+  document.querySelectorAll('.viewsw button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  renderMain(); }
+document.querySelectorAll('.viewsw button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('sortSel').onchange=()=>{ sortKey=$('sortSel').value; try{localStorage.setItem('aptSort',sortKey);}catch(e){} renderMain(); };
+
+/* ---- your priorities: weights + must-haves ---- */
+const weightWord=v=>+v===0?'Off':v<=25?'Low':v<=50?'Med':v<=75?'High':'Max';
+function renderPrefWeights(){
+  [['wAfford','afford'],['wValue','value'],['wSpace','space'],['wAmen','amen']].forEach(([id,k])=>{
+    $(id).value=prefs.w[k]; $(id+'V').textContent=weightWord(prefs.w[k]);
+  });
+}
+function renderMust(){
+  $('pkMust').innerHTML=MUST_OPTS.map(f=>`<div class="pk ${prefs.must.includes(f)?'on':''}" data-m="${esc(f)}">${esc(f)}</div>`).join('');
+  $('pkMust').querySelectorAll('.pk').forEach(el=>el.onclick=()=>{
+    const f=el.dataset.m, i=prefs.must.indexOf(f);
+    if(i>=0) prefs.must.splice(i,1); else prefs.must.push(f);
+    el.classList.toggle('on'); savePrefs(); renderMain();
+  });
+}
+function renderPrefsUI(){ renderPrefWeights(); renderMust(); }
+function savePrefs(){ dbPut('kv','prefs',JSON.parse(JSON.stringify(prefs))).catch(()=>{}); cloudPush(); }
+function applyPrefs(p){ if(!p) return;
+  if(p.w) prefs.w={afford:+p.w.afford||0,value:+p.w.value||0,space:+p.w.space||0,amen:+p.w.amen||0};
+  if(Array.isArray(p.must)) prefs.must=p.must.slice(); }
+[['wAfford','afford'],['wValue','value'],['wSpace','space'],['wAmen','amen']].forEach(([id,k])=>{
+  $(id).addEventListener('input',()=>{ prefs.w[k]=+$(id).value; $(id+'V').textContent=weightWord(prefs.w[k]); savePrefs(); renderMain(); });
+});
+$('prefReset').onclick=()=>{ prefs={w:{afford:42,value:22,space:18,amen:18},must:[]}; renderPrefsUI(); savePrefs(); renderMain(); };
 
 /* drag/drop + paste */
 function setFocus(i,elm){ focusCard=i;
@@ -798,8 +1075,9 @@ $('exportBtn').onclick=async()=>{
     a.photos=await Promise.all((a.photos||[]).map(async p=>isRef(p)?await blobToDataURL(await dbGet('blobs',p)):p));
     if(isRef(a.floorplan)) a.floorplan=await blobToDataURL(await dbGet('blobs',a.floorplan));
   }
-  const pay={version:5, exported:new Date().toISOString(),
-    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}, apartments:out};
+  const pay={version:6, exported:new Date().toISOString(),
+    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value},
+    prefs:JSON.parse(JSON.stringify(prefs)), apartments:out};
   const url=URL.createObjectURL(new Blob([JSON.stringify(pay)],{type:'application/json'}));
   const a=document.createElement('a');
   a.href=url; a.download='apartment-dashboard-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -831,6 +1109,7 @@ $('importFile').onchange=async e=>{
       if(a.floorplan) a.floorplan=await ingestImg(a.floorplan);
     }
     if(p.income) applyIncome(p.income);
+    if(p.prefs){ applyPrefs(p.prefs); renderPrefsUI(); }
     apts=(mode==='merge')?[...apts,...arr]:arr;
     view={}; save(); await gcBlobs(); await renderAll();
     alert('Imported '+arr.length+' apartment'+(arr.length===1?'':'s')+((CLOUD&&user)?' and synced to the cloud.':'.'));
@@ -874,14 +1153,20 @@ $('migrateBtn').onclick=migrateLocalPhotos;
 /* init */
 (async function init(){
   route();
+  try{ const sv=localStorage.getItem('aptView'); if(sv) viewMode=sv;
+       const ss=localStorage.getItem('aptSort'); if(ss) sortKey=ss; }catch(e){}
+  document.querySelectorAll('.viewsw button').forEach(b=>b.classList.toggle('on',b.dataset.view===viewMode));
+  $('sortSel').value=sortKey;
   try{ db=await openDB(); }
   catch(e){ alert('This browser is blocking IndexedDB. Try Chrome, or serve the file locally.'); return; }
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
-  let meta=null, inc=null;
-  try{ meta=await dbGet('kv','apts'); inc=await dbGet('kv','income'); }catch(e){}
+  let meta=null, inc=null, pf=null;
+  try{ meta=await dbGet('kv','apts'); inc=await dbGet('kv','income'); pf=await dbGet('kv','prefs'); }catch(e){}
   if(!meta){ meta=await migrateFromLS(); if(meta) await dbPut('kv','apts',meta); }
   apts=meta||defaults();
   if(inc) applyIncome(inc);
+  if(pf) applyPrefs(pf);
+  renderPrefsUI();
   renderAuth();
   if(CLOUD){ try{ await initCloud(); renderAuth(); if(user) await hydrateFromCloud(); }
              catch(e){ console.warn('cloud init failed — running local',e); } }
