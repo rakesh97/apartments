@@ -110,7 +110,6 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
   .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:var(--card2);color:var(--muted);border:1px solid var(--line);}
   .chip.prem{background:linear-gradient(135deg,rgba(245,196,81,.20),rgba(245,196,81,.07));color:var(--gold);border-color:rgba(245,196,81,.55);box-shadow:0 0 12px rgba(245,196,81,.13);}
-  .chip.prem::before{content:'★ ';}
 
   .media{position:relative;background:#0a0e17;height:300px;}
   .media img{width:100%;height:100%;display:block;cursor:zoom-in;}
@@ -198,17 +197,21 @@
   .prefhint{color:var(--muted);font-size:12.5px;margin:-4px 0 2px;line-height:1.5;}
   .must .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;}
 
-  /* feature-tier editor (Settings) */
-  .tiergrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  @media(max-width:680px){.tiergrid{grid-template-columns:1fr}}
-  .tiercol{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:120px;}
-  .tiercol.goldcol{border-color:rgba(245,196,81,.4);}
-  .tierhd{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
-  .tierhd.gold{color:var(--gold);}
-  .tierhd .cnt{margin-left:auto;font-weight:700;opacity:.7;}
-  .tiercol .picker{gap:8px;}
-  .tiercol .pk{padding-right:9px;}
-  .tierempty{color:var(--muted);font-size:12.5px;font-style:italic;}
+  /* feature-ranking editor (Settings) */
+  .addfeat{display:flex;gap:8px;margin-bottom:14px;}
+  .addfeat input{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font-size:14px;}
+  .addfeat input:focus{outline:none;border-color:var(--accent);}
+  .featlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:2px 22px;}
+  .featrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);}
+  .fname{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ctag{font-size:9px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;border:1px solid var(--line);border-radius:10px;padding:1px 6px;margin-left:7px;}
+  .stars{display:inline-flex;gap:2px;flex:none;}
+  .star{cursor:pointer;color:var(--line);font-size:17px;line-height:1;user-select:none;transition:transform .1s,color .1s;}
+  .star:hover{transform:scale(1.18);}
+  .star.on{color:var(--gold);}
+  .featdel{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;flex:none;width:22px;padding:0;}
+  .featdel:hover{color:var(--bad);}
+  .featdel-sp{width:22px;flex:none;}
 
   /* compare table */
   .compareWrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);}
@@ -286,7 +289,7 @@
         <option value="total">Cheapest all-in</option>
         <option value="ppsf">Best value / ft²</option>
         <option value="sqft">Most space</option>
-        <option value="prem">Most premium features</option>
+        <option value="prem">Most of your top features</option>
         <option value="name">Name A–Z</option>
       </select>
       <button class="btn ghost sm" id="clearAll" style="margin-left:auto">Clear all</button>
@@ -325,9 +328,8 @@
         <div class="fld"><label>Lease length (months)</label><input name="lease" type="number" step="1" value="12"></div>
         <div class="fld"><label>&nbsp;</label><div style="display:flex;gap:8px"><button class="btn" id="submitBtn" type="submit">+ Add apartment</button><button class="btn ghost" id="cancelEdit" type="button" style="display:none">Cancel</button></div></div>
 
-        <div class="divider">Features — ★ gold ones are standout / premium</div>
-        <div class="pkgrp"><div class="lbl">★ Standout / premium — rare in NYC &amp; commands a rent premium</div><div class="picker" id="pkPrem"></div></div>
-        <div class="pkgrp"><div class="lbl">Nice to have — common comforts &amp; building amenities</div><div class="picker" id="pkStd"></div></div>
+        <div class="divider">Features</div>
+        <div class="pkgrp"><div class="lbl">Tap the features this apartment has — rank how much each matters in <a href="#/settings" style="color:var(--accent);text-decoration:none">Settings</a></div><div class="picker" id="pkAll"></div></div>
         <div class="fld full"><label>Other features (comma-separated)</label><input name="custom" placeholder="Wine fridge, south-facing, keyless entry"></div>
 
         <div class="divider">Photos, floor plan &amp; listing</div>
@@ -383,7 +385,7 @@
         <div class="wrow"><label>Affordability</label><input type="range" id="wAfford" min="0" max="100" step="5"><span class="wv" id="wAffordV"></span></div>
         <div class="wrow"><label>Value ($/ft²)</label><input type="range" id="wValue" min="0" max="100" step="5"><span class="wv" id="wValueV"></span></div>
         <div class="wrow"><label>Space (sq ft)</label><input type="range" id="wSpace" min="0" max="100" step="5"><span class="wv" id="wSpaceV"></span></div>
-        <div class="wrow"><label>Premium features</label><input type="range" id="wAmen" min="0" max="100" step="5"><span class="wv" id="wAmenV"></span></div>
+        <div class="wrow"><label>Features you want</label><input type="range" id="wAmen" min="0" max="100" step="5"><span class="wv" id="wAmenV"></span></div>
       </div>
       <div class="must">
         <div class="lbl">Must-haves — an apartment missing any of these takes a Match-score hit &amp; gets a ⚠ flag</div>
@@ -412,21 +414,16 @@
     <h1>Settings</h1>
     <div class="sub">Personalize how apartments are judged. Saved on this device and synced to the cloud when you're signed in.</div>
 
-    <h3 class="sec">Feature tiers <button class="btn ghost sm" id="tierReset" style="float:right">Reset to NYC defaults</button></h3>
+    <h3 class="sec">Rank your features <button class="btn ghost sm" id="featReset" style="float:right">Reset rankings</button></h3>
     <div class="panel">
-      <div class="prefhint">You decide what counts as ★ <b>gold / standout</b> versus a <b>nice-to-have</b>. This drives the gold chips &amp; ★ tag on cards, and the “Premium features” part of every <b>Match score</b>. <b>Tap any feature to move it</b> to the other column.</div>
-      <div class="tiergrid">
-        <div class="tiercol goldcol">
-          <div class="tierhd gold">★ Gold / standout <span class="cnt" id="tierGoldCnt"></span></div>
-          <div class="picker" id="tierGold"></div>
-        </div>
-        <div class="tiercol">
-          <div class="tierhd">Nice to have <span class="cnt" id="tierNiceCnt"></span></div>
-          <div class="picker" id="tierNice"></div>
-        </div>
+      <div class="prefhint">Rate how much each feature matters to <b>you</b> — <b>★☆☆☆☆ = mild → ★★★★★ = love it</b> (tap a star; tap it again to clear to “don’t care”). This weights the <b>Features</b> part of every <b>Match score</b>, and your top-rated feature becomes the ★ badge on each card. Everything starts at a neutral ★★★.</div>
+      <div class="addfeat">
+        <input id="newFeat" placeholder="Add your own feature — e.g. Wine fridge, South-facing, Home office nook">
+        <button class="btn sm" id="addFeatBtn">+ Add</button>
       </div>
+      <div class="featlist" id="featList"></div>
     </div>
-    <div class="foot">Custom features you type on an apartment (not in this list) are auto-classified by keyword. Changes here re-rank your shortlist instantly.</div>
+    <div class="foot">Added features also appear when tagging an apartment. Changes here re-rank your shortlist instantly and sync across your devices.</div>
   </section>
 
 </div>
@@ -441,18 +438,19 @@ const mb=b=>(b/1048576).toFixed(1)+' MB';
 
 /* NYC-tuned: "gold" = genuinely rare / commands a rent premium.
    In-unit laundry, central AC, doorman & parking are premium here — not commodity. */
-const PREM=['In-unit laundry','Central AC','Private outdoor space','Terrace','Balcony','Roof deck (private)',
+/* built-in feature catalog — no tiers; every feature is rankable by the user */
+const BUILTIN=['In-unit laundry','Central AC','Private outdoor space','Terrace','Balcony','Roof deck (private)',
             'Garden / patio','Skyline view','Water view','Park view','Floor-to-ceiling windows',
-            'Doorman','Parking','Corner unit','High floor','Fireplace'];
-const STD =['Dishwasher','Walk-in closet','Hardwood floors','Elevator','Pool','Gym','Rooftop lounge',
+            'Doorman','Parking','Corner unit','High floor','Fireplace',
+            'Dishwasher','Walk-in closet','Hardwood floors','Elevator','Pool','Gym','Rooftop lounge',
             'Sauna','Hot tub','Coworking space','Pet friendly','Storage','Package room','Bike room'];
-const FEATURES=[...PREM,...STD];                              // full catalog the user can re-tier
-const DEFAULT_TIERS=Object.fromEntries([...PREM.map(f=>[f,'gold']),...STD.map(f=>[f,'nice'])]);
-/* catches typed/custom variants — note washer\/dryer (not bare "washer", which would hit "dishwasher") */
-const PREM_RE=/terrace|balcon|outdoor|view|roof ?deck|garden|patio|corner|floor-to-ceiling|high floor|fireplace|skyline|laundry|washer ?\/ ?dryer|\bw\/d\b|central ?a\/?c|central air|doorman|concierge|\bparking\b|garage/i;
-/* a feature's tier: user override (prefs.tiers) → NYC default → keyword guess for custom text */
-const tierOf=f=>(prefs.tiers&&prefs.tiers[f])||DEFAULT_TIERS[f]||(PREM_RE.test(f)?'gold':'nice');
-const isPrem=f=>tierOf(f)==='gold';
+const DEFAULT_W=3;                                           // ★★★ neutral until the user tunes it
+/* full catalog = built-ins + the user's own added features */
+const catalog=()=>[...BUILTIN, ...((prefs.featCustom||[]).filter(f=>!BUILTIN.includes(f)))];
+/* how much the user cares about a feature (0–5); unranked features sit at the neutral default */
+const weightOf=f=>{ const w=prefs.featW&&prefs.featW[f]; return (w==null)?DEFAULT_W:+w; };
+/* an apartment's raw feature value = sum of the weights of the features it has */
+const featRaw=a=>(a.features||[]).reduce((s,f)=>s+weightOf(f),0);
 
 let apts=[], view={}, editing=null, picked=new Set(), focusCard=null;
 let db=null, blobURLs=new Map();
@@ -661,7 +659,6 @@ const gymApplied=a=>Math.min(gymReimb(),+a.gym||0);
 const gymNet=a=>(+a.gym||0)-gymApplied(a);
 const total=a=>netRent(a)+gymNet(a)+(+a.elec||0)+(+a.ins||0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const premCount=a=>(a.features||[]).filter(isPrem).length;
 const hasFeat=(a,f)=>(a.features||[]).some(x=>String(x).toLowerCase()===String(f).toLowerCase());
 const missingMust=a=>(prefs.must||[]).filter(f=>!hasFeat(a,f));
 const ppsfOf=a=>+a.sqft>0?total(a)/+a.sqft:null;   // all-in cost per square foot
@@ -671,27 +668,27 @@ function buildCtx(idx,m){
   const totals=arr.map(total);
   const ppsfs=arr.map(ppsfOf).filter(x=>x!=null);
   const sqfts=arr.map(a=>+a.sqft).filter(x=>x>0);
-  const prem=arr.map(premCount);
+  const feats=arr.map(featRaw);
   return {m,count:arr.length,
     minTotal:totals.length?Math.min(...totals):0,
     ppsfMin:ppsfs.length?Math.min(...ppsfs):null, ppsfMax:ppsfs.length?Math.max(...ppsfs):null,
     sqftMin:sqfts.length?Math.min(...sqfts):null, sqftMax:sqfts.length?Math.max(...sqfts):null,
-    premMax:prem.length?Math.max(...prem):0};
+    featMin:feats.length?Math.min(...feats):0, featMax:feats.length?Math.max(...feats):0};
 }
-/* 0–100 match score: blends affordability, $/ft² value, space, premium features
-   using YOUR weights (prefs.w), then penalizes each unmet must-have by 30%.
-   Missing sqft stays neutral (0.5) so it's neither rewarded nor punished. */
+/* 0–100 match score: blends affordability, $/ft² value, space, and how well the
+   apartment's features match YOUR ranking — all weighted by prefs.w — then
+   penalizes each unmet must-have by 30%. Missing sqft stays neutral (0.5). */
 function scoreOf(a){
   const c=CTX||{}, m=c.m||monthlyNet();
   const pct=m?total(a)/m*100:0;
   const afford=clamp((50-pct)/20,0,1);                       // 30% → 1.0, 50% → 0
-  let value=.5, space=.5;
+  let value=.5, space=.5, feat=.5;
   const pp=ppsfOf(a);
   if(pp!=null&&c.ppsfMax>c.ppsfMin) value=clamp((c.ppsfMax-pp)/(c.ppsfMax-c.ppsfMin),0,1);
   if(+a.sqft>0&&c.sqftMax>c.sqftMin) space=clamp((+a.sqft-c.sqftMin)/(c.sqftMax-c.sqftMin),0,1);
-  const amen=c.premMax?premCount(a)/c.premMax:0;
+  if(c.featMax>c.featMin) feat=clamp((featRaw(a)-c.featMin)/(c.featMax-c.featMin),0,1);
   const W=prefs.w, sum=(W.afford+W.value+W.space+W.amen)||1;
-  const base=(afford*W.afford+value*W.value+space*W.space+amen*W.amen)/sum;
+  const base=(afford*W.afford+value*W.value+space*W.space+feat*W.amen)/sum;
   const pen=Math.pow(.7, missingMust(a).length);             // each unmet must-have knocks 30% off
   return Math.round(base*pen*100);
 }
@@ -702,7 +699,7 @@ function supersOf(a){
   if(total(a)<=c.minTotal+1e-6) out.push(['cheap','★ Cheapest']);
   if(pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6) out.push(['value','Best value/ft²']);
   if(+a.sqft>0&&c.sqftMax===+a.sqft) out.push(['space','Most space']);
-  if(premCount(a)>0&&premCount(a)>=c.premMax) out.push(['amen','Most features']);
+  if(featRaw(a)>0&&c.featMax>0&&featRaw(a)>=c.featMax) out.push(['amen','Best features']);
   return out;
 }
 function shrinkBlob(file,maxW=1600,q=.82){
@@ -727,11 +724,10 @@ const fileToRef=f=>imgToRef(f);
 
 /* ================= UI ================= */
 function renderPicker(){
-  const mk=(l,p)=>l.map(f=>`<div class="pk ${p?'prem':''} ${picked.has(f)?'on':''}" data-f="${esc(f)}">${esc(f)}</div>`).join('');
-  $('pkPrem').innerHTML=mk(FEATURES.filter(f=>tierOf(f)==='gold'),true);
-  $('pkStd').innerHTML=mk(FEATURES.filter(f=>tierOf(f)==='nice'),false);
-  document.querySelectorAll('.pk').forEach(el=>el.onclick=()=>{
-    const f=el.dataset.f; picked.has(f)?picked.delete(f):picked.add(f); el.classList.toggle('on');
+  const el=$('pkAll'); if(!el) return;
+  el.innerHTML=catalog().map(f=>`<div class="pk prem ${picked.has(f)?'on':''}" data-f="${esc(f)}">${esc(f)}</div>`).join('');
+  el.querySelectorAll('.pk').forEach(x=>x.onclick=()=>{
+    const f=x.dataset.f; picked.has(f)?picked.delete(f):picked.add(f); x.classList.toggle('on');
   });
 }
 function renderIncome(){
@@ -759,8 +755,8 @@ function mediaHTML(a,i){
   if(!ph.length&&plan) st.tab='f';
   const hasTabs=ph.length>0&&plan;
   const link=a.listing?`<a class="listing" href="${esc(a.listing)}" target="_blank" rel="noopener">View listing ↗</a>`:'';
-  const prem=(a.features||[]).filter(isPrem);
-  const tag=prem.length?`<div class="premtag">★ ${esc(prem[0])}${prem.length>1?' +'+(prem.length-1):''}</div>`:'';
+  const ranked=[...(a.features||[])].filter(f=>weightOf(f)>0).sort((x,y)=>weightOf(y)-weightOf(x));
+  const tag=ranked.length?`<div class="premtag">★ ${esc(ranked[0])}${ranked.length>1?' +'+(ranked.length-1):''}</div>`:'';
   let inner;
   if(st.tab==='f'&&plan){
     inner=`<img class="contain" src="${esc(srcOf(plan))}" data-full="${esc(srcOf(plan))}" alt="floor plan">`;
@@ -789,8 +785,8 @@ function specsHTML(a){
 }
 function chipsHTML(a){
   const f=a.features||[]; if(!f.length) return '';
-  const s=[...f].sort((x,y)=>(isPrem(y)?1:0)-(isPrem(x)?1:0));
-  return `<div class="chips">${s.map(x=>`<span class="chip ${isPrem(x)?'prem':''}">${esc(x)}</span>`).join('')}</div>`;
+  const s=[...f].sort((x,y)=>weightOf(y)-weightOf(x));   // your highest-ranked first
+  return `<div class="chips">${s.map(x=>`<span class="chip prem">${esc(x)}</span>`).join('')}</div>`;
 }
 function card(a,i,m,rank,count,badges=true){
   const nr=netRent(a), t=total(a), pct=m?t/m*100:0, left=m-t;
@@ -853,7 +849,7 @@ function sortIdx(idx){
     total:(x,y)=>total(apts[x])-total(apts[y]),
     ppsf:(x,y)=>(ppsfOf(apts[x])??Infinity)-(ppsfOf(apts[y])??Infinity),
     sqft:(x,y)=>(+apts[y].sqft||0)-(+apts[x].sqft||0),
-    prem:(x,y)=>premCount(apts[y])-premCount(apts[x]),
+    prem:(x,y)=>featRaw(apts[y])-featRaw(apts[x]),
     name:(x,y)=>String(apts[x].name||'').localeCompare(String(apts[y].name||'')),
   }[sortKey]||((x,y)=>total(apts[x])-total(apts[y]));
   return [...idx].sort(f);
@@ -884,11 +880,11 @@ function renderCompare(idx,m){
   const maxScore=Math.max(...idx.map(i=>scoreOf(apts[i]))), multi=idx.length>1;
   const rows=idx.map(i=>{
     const a=apts[i], t=total(a), pct=m?t/m*100:0, v=verdict(pct), left=m-t;
-    const sq=+a.sqft||0, pp=ppsfOf(a), sc=scoreOf(a), pc=premCount(a), miss=missingMust(a);
+    const sq=+a.sqft||0, pp=ppsfOf(a), sc=scoreOf(a), fc=(a.features||[]).length, fr=featRaw(a), miss=missingMust(a);
     const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
     const bT=multi&&t<=c.minTotal+1e-6, bSq=multi&&sq>0&&sq===c.sqftMax,
           bP=multi&&pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6,
-          bF=multi&&pc>0&&pc>=c.premMax, bS=multi&&sc>=maxScore;
+          bF=multi&&fr>0&&fr>=c.featMax, bS=multi&&sc>=maxScore;
     return `<tr>
       <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}</b>${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
       <td class="${bS?'best':''}"><b>${sc}</b></td>
@@ -899,7 +895,7 @@ function renderCompare(idx,m){
       <td class="${bSq?'best':''}">${sq?sq.toLocaleString():'—'}</td>
       <td class="${bP?'best':''}">${pp!=null?'$'+pp.toFixed(2):'—'}</td>
       <td class="${bT?'best':''}">${money(left)}</td>
-      <td class="${bF?'best':''}">${pc?'★ '+pc:((a.features||[]).length||'—')}${miss.length?` <span style="color:var(--bad)" title="Missing: ${esc(miss.join(', '))}">⚠${miss.length}</span>`:''}</td>
+      <td class="${bF?'best':''}">${fc||'—'}${miss.length?` <span style="color:var(--bad)" title="Missing: ${esc(miss.join(', '))}">⚠${miss.length}</span>`:''}</td>
       <td style="white-space:nowrap"><button class="mini" data-act="edit" data-i="${i}" title="Edit">✎</button><button class="mini" data-act="arch" data-i="${i}" title="Not interested">✕</button></td>
     </tr>`;
   }).join('');
@@ -911,7 +907,8 @@ function renderCompare(idx,m){
 function compactTile(a,i,m){
   const t=total(a), pct=m?t/m*100:0, v=verdict(pct);
   const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
-  const sup=supersOf(a), prem=(a.features||[]).filter(isPrem)[0], miss=missingMust(a);
+  const sup=supersOf(a), miss=missingMust(a);
+  const prem=[...(a.features||[])].filter(f=>weightOf(f)>0).sort((x,y)=>weightOf(y)-weightOf(x))[0];
   const supHTML=(sup.length||miss.length)?`<div class="supers">${sup.map(s=>`<span class="super ${s[0]}">${s[1]}</span>`).join('')}${miss.length?`<span class="super miss">⚠ Missing: ${esc(miss.join(', '))}</span>`:''}</div>`:'';
   return `<div class="ctile" style="border-top-color:${v.color}">
     <div class="cthumb">${src?`<img src="${esc(src)}" alt="">`:'<div class="nothumb">No photo yet</div>'}
@@ -1003,26 +1000,50 @@ function renderMust(){
     el.classList.toggle('on'); savePrefs(); renderMain();
   });
 }
-function renderPrefsUI(){ renderPrefWeights(); renderMust(); renderTiers(); renderPicker(); }
+function renderPrefsUI(){ renderPrefWeights(); renderMust(); renderFeatRank(); renderPicker(); }
 function savePrefs(){ dbPut('kv','prefs',JSON.parse(JSON.stringify(prefs))).catch(()=>{}); cloudPush(); }
 function applyPrefs(p){ if(!p) return;
   if(p.w) prefs.w={afford:+p.w.afford||0,value:+p.w.value||0,space:+p.w.space||0,amen:+p.w.amen||0};
   if(Array.isArray(p.must)) prefs.must=p.must.slice();
-  if(p.tiers&&typeof p.tiers==='object') prefs.tiers={...p.tiers}; }
-function renderTiers(){
-  const gold=FEATURES.filter(f=>tierOf(f)==='gold'), nice=FEATURES.filter(f=>tierOf(f)==='nice');
-  const mk=(l,cls,title)=>l.map(f=>`<div class="pk ${cls}" data-f="${esc(f)}" title="${title}">${esc(f)}</div>`).join('');
-  $('tierGold').innerHTML=gold.length?mk(gold,'prem on','Move to nice-to-have'):'<span class="tierempty">Nothing gold yet — tap features on the right.</span>';
-  $('tierNice').innerHTML=nice.length?mk(nice,'','Make this gold'):'<span class="tierempty">Everything is gold.</span>';
-  $('tierGoldCnt').textContent=gold.length; $('tierNiceCnt').textContent=nice.length;
-  $('tierGold').querySelectorAll('.pk').forEach(el=>el.onclick=()=>setTier(el.dataset.f,'nice'));
-  $('tierNice').querySelectorAll('.pk').forEach(el=>el.onclick=()=>setTier(el.dataset.f,'gold'));
+  if(p.featW&&typeof p.featW==='object') prefs.featW={...p.featW};
+  if(Array.isArray(p.featCustom)) prefs.featCustom=p.featCustom.slice(); }
+/* Feature-ranking editor (Settings): every feature gets a 0–5 importance you set */
+function renderFeatRank(){
+  const list=$('featList'); if(!list) return;
+  const cat=catalog(), custom=new Set(prefs.featCustom||[]);
+  list.innerHTML=cat.map(f=>{
+    const w=weightOf(f);
+    const stars=[1,2,3,4,5].map(n=>`<span class="star ${n<=w?'on':''}" data-f="${esc(f)}" data-n="${n}" title="${n} / 5">★</span>`).join('');
+    return `<div class="featrow">
+      <span class="fname">${esc(f)}${custom.has(f)?'<span class="ctag">custom</span>':''}</span>
+      <span class="stars">${stars}</span>
+      ${custom.has(f)?`<button class="featdel" data-f="${esc(f)}" title="Remove this feature">✕</button>`:'<span class="featdel-sp"></span>'}
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.star').forEach(s=>s.onclick=()=>{
+    const f=s.dataset.f, n=+s.dataset.n; setFeatW(f, weightOf(f)===n?0:n);   // click the current level to clear
+  });
+  list.querySelectorAll('.featdel').forEach(b=>b.onclick=()=>removeCustomFeat(b.dataset.f));
 }
-function setTier(f,t){ prefs.tiers=prefs.tiers||{};
-  if(DEFAULT_TIERS[f]===t) delete prefs.tiers[f]; else prefs.tiers[f]=t;   // keep only real overrides
-  savePrefs(); renderTiers(); renderPicker(); renderMain();
+function setFeatW(f,w){ prefs.featW=prefs.featW||{}; w=clamp(w,0,5);
+  if(w===DEFAULT_W) delete prefs.featW[f]; else prefs.featW[f]=w;   // store only non-default rankings
+  savePrefs(); renderFeatRank(); renderMain();
 }
-$('tierReset').onclick=()=>{ prefs.tiers={}; savePrefs(); renderTiers(); renderPicker(); renderMain(); };
+function addCustomFeat(){
+  const v=($('newFeat').value||'').trim(); if(!v) return;
+  prefs.featCustom=prefs.featCustom||[];
+  if(!catalog().some(f=>f.toLowerCase()===v.toLowerCase())) prefs.featCustom.push(v);
+  $('newFeat').value='';
+  savePrefs(); renderFeatRank(); renderPicker(); renderMain();
+}
+function removeCustomFeat(f){
+  prefs.featCustom=(prefs.featCustom||[]).filter(x=>x!==f);
+  if(prefs.featW) delete prefs.featW[f];
+  savePrefs(); renderFeatRank(); renderPicker(); renderMain();
+}
+$('addFeatBtn').onclick=addCustomFeat;
+$('newFeat').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCustomFeat(); } });
+$('featReset').onclick=()=>{ prefs.featW={}; savePrefs(); renderFeatRank(); renderMain(); };
 [['wAfford','afford'],['wValue','value'],['wSpace','space'],['wAmen','amen']].forEach(([id,k])=>{
   $(id).addEventListener('input',()=>{ prefs.w[k]=+$(id).value; $(id+'V').textContent=weightWord(prefs.w[k]); savePrefs(); renderMain(); });
 });
@@ -1084,7 +1105,7 @@ function startEdit(i){
   f.photoUrls.value=(a.photos||[]).filter(u=>!isRef(u)).join('\n');
   f.planUrl.value=isRef(a.floorplan)?'':(a.floorplan||'');
   f.photoFiles.value=''; f.planFile.value='';
-  const known=[...PREM,...STD];
+  const known=catalog();
   picked=new Set((a.features||[]).filter(x=>known.includes(x)));
   f.custom.value=(a.features||[]).filter(x=>!known.includes(x)).join(', ');
   renderPicker(); setForm(true);
