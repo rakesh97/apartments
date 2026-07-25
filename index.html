@@ -198,6 +198,18 @@
   .prefhint{color:var(--muted);font-size:12.5px;margin:-4px 0 2px;line-height:1.5;}
   .must .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;}
 
+  /* feature-tier editor (Settings) */
+  .tiergrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:680px){.tiergrid{grid-template-columns:1fr}}
+  .tiercol{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:120px;}
+  .tiercol.goldcol{border-color:rgba(245,196,81,.4);}
+  .tierhd{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .tierhd.gold{color:var(--gold);}
+  .tierhd .cnt{margin-left:auto;font-weight:700;opacity:.7;}
+  .tiercol .picker{gap:8px;}
+  .tiercol .pk{padding-right:9px;}
+  .tierempty{color:var(--muted);font-size:12.5px;font-style:italic;}
+
   /* compare table */
   .compareWrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);}
   .ctable{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;}
@@ -245,6 +257,7 @@
     <div class="brand">Apartment<span>Dash</span></div>
     <a class="tab" id="tabHome" href="#/">Apartments</a>
     <a class="tab" id="tabPay" href="#/pay">Paycheck &amp; Budget</a>
+    <a class="tab" id="tabSettings" href="#/settings">Settings</a>
     <div id="authBar"></div>
   </div>
 </div>
@@ -313,8 +326,8 @@
         <div class="fld"><label>&nbsp;</label><div style="display:flex;gap:8px"><button class="btn" id="submitBtn" type="submit">+ Add apartment</button><button class="btn ghost" id="cancelEdit" type="button" style="display:none">Cancel</button></div></div>
 
         <div class="divider">Features — ★ gold ones are standout / premium</div>
-        <div class="pkgrp"><div class="lbl">★ Standout features — outdoor space, views, light</div><div class="picker" id="pkPrem"></div></div>
-        <div class="pkgrp"><div class="lbl">In-unit &amp; building</div><div class="picker" id="pkStd"></div></div>
+        <div class="pkgrp"><div class="lbl">★ Standout / premium — rare in NYC &amp; commands a rent premium</div><div class="picker" id="pkPrem"></div></div>
+        <div class="pkgrp"><div class="lbl">Nice to have — common comforts &amp; building amenities</div><div class="picker" id="pkStd"></div></div>
         <div class="fld full"><label>Other features (comma-separated)</label><input name="custom" placeholder="Wine fridge, south-facing, keyless entry"></div>
 
         <div class="divider">Photos, floor plan &amp; listing</div>
@@ -394,6 +407,28 @@
     </div>
   </section>
 
+  <!-- ================= SETTINGS ================= -->
+  <section class="page" id="pageSettings">
+    <h1>Settings</h1>
+    <div class="sub">Personalize how apartments are judged. Saved on this device and synced to the cloud when you're signed in.</div>
+
+    <h3 class="sec">Feature tiers <button class="btn ghost sm" id="tierReset" style="float:right">Reset to NYC defaults</button></h3>
+    <div class="panel">
+      <div class="prefhint">You decide what counts as ★ <b>gold / standout</b> versus a <b>nice-to-have</b>. This drives the gold chips &amp; ★ tag on cards, and the “Premium features” part of every <b>Match score</b>. <b>Tap any feature to move it</b> to the other column.</div>
+      <div class="tiergrid">
+        <div class="tiercol goldcol">
+          <div class="tierhd gold">★ Gold / standout <span class="cnt" id="tierGoldCnt"></span></div>
+          <div class="picker" id="tierGold"></div>
+        </div>
+        <div class="tiercol">
+          <div class="tierhd">Nice to have <span class="cnt" id="tierNiceCnt"></span></div>
+          <div class="picker" id="tierNice"></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">Custom features you type on an apartment (not in this list) are auto-classified by keyword. Changes here re-rank your shortlist instantly.</div>
+  </section>
+
 </div>
 
 <div class="lb" id="lb"><button class="x" id="lbx">×</button><img id="lbimg"></div>
@@ -404,13 +439,20 @@ const money=n=>'$'+Math.round(n).toLocaleString();
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mb=b=>(b/1048576).toFixed(1)+' MB';
 
-const PREM=['Terrace','Balcony','Private outdoor space','Roof deck (private)','Skyline view','Water view',
-            'Park view','Floor-to-ceiling windows','Corner unit','High floor','Fireplace','Garden / patio'];
-const STD =['In-unit laundry','Dishwasher','Central AC','Walk-in closet','Hardwood floors','Doorman',
-            'Elevator','Pool','Gym','Rooftop lounge','Sauna','Hot tub','Coworking space','Pet friendly',
-            'Storage','Package room','Bike room','Parking'];
-const PREM_RE=/terrace|balcon|outdoor|view|roof ?deck|garden|patio|corner|floor-to-ceiling|high floor|fireplace|skyline/i;
-const isPrem=f=>PREM.includes(f)||PREM_RE.test(f);
+/* NYC-tuned: "gold" = genuinely rare / commands a rent premium.
+   In-unit laundry, central AC, doorman & parking are premium here — not commodity. */
+const PREM=['In-unit laundry','Central AC','Private outdoor space','Terrace','Balcony','Roof deck (private)',
+            'Garden / patio','Skyline view','Water view','Park view','Floor-to-ceiling windows',
+            'Doorman','Parking','Corner unit','High floor','Fireplace'];
+const STD =['Dishwasher','Walk-in closet','Hardwood floors','Elevator','Pool','Gym','Rooftop lounge',
+            'Sauna','Hot tub','Coworking space','Pet friendly','Storage','Package room','Bike room'];
+const FEATURES=[...PREM,...STD];                              // full catalog the user can re-tier
+const DEFAULT_TIERS=Object.fromEntries([...PREM.map(f=>[f,'gold']),...STD.map(f=>[f,'nice'])]);
+/* catches typed/custom variants — note washer\/dryer (not bare "washer", which would hit "dishwasher") */
+const PREM_RE=/terrace|balcon|outdoor|view|roof ?deck|garden|patio|corner|floor-to-ceiling|high floor|fireplace|skyline|laundry|washer ?\/ ?dryer|\bw\/d\b|central ?a\/?c|central air|doorman|concierge|\bparking\b|garage/i;
+/* a feature's tier: user override (prefs.tiers) → NYC default → keyword guess for custom text */
+const tierOf=f=>(prefs.tiers&&prefs.tiers[f])||DEFAULT_TIERS[f]||(PREM_RE.test(f)?'gold':'nice');
+const isPrem=f=>tierOf(f)==='gold';
 
 let apts=[], view={}, editing=null, picked=new Set(), focusCard=null;
 let db=null, blobURLs=new Map();
@@ -492,11 +534,13 @@ async function hydrateFromCloud(){
 
 /* ================= router ================= */
 function route(){
-  const pay=location.hash.startsWith('#/pay');
-  $('pageHome').classList.toggle('on',!pay);
+  const h=location.hash, pay=h.startsWith('#/pay'), settings=h.startsWith('#/settings'), home=!pay&&!settings;
+  $('pageHome').classList.toggle('on',home);
   $('pagePay').classList.toggle('on',pay);
-  $('tabHome').classList.toggle('on',!pay);
+  $('pageSettings').classList.toggle('on',settings);
+  $('tabHome').classList.toggle('on',home);
   $('tabPay').classList.toggle('on',pay);
+  $('tabSettings').classList.toggle('on',settings);
   window.scrollTo({top:0});
 }
 window.addEventListener('hashchange',route);
@@ -684,7 +728,8 @@ const fileToRef=f=>imgToRef(f);
 /* ================= UI ================= */
 function renderPicker(){
   const mk=(l,p)=>l.map(f=>`<div class="pk ${p?'prem':''} ${picked.has(f)?'on':''}" data-f="${esc(f)}">${esc(f)}</div>`).join('');
-  $('pkPrem').innerHTML=mk(PREM,true); $('pkStd').innerHTML=mk(STD,false);
+  $('pkPrem').innerHTML=mk(FEATURES.filter(f=>tierOf(f)==='gold'),true);
+  $('pkStd').innerHTML=mk(FEATURES.filter(f=>tierOf(f)==='nice'),false);
   document.querySelectorAll('.pk').forEach(el=>el.onclick=()=>{
     const f=el.dataset.f; picked.has(f)?picked.delete(f):picked.add(f); el.classList.toggle('on');
   });
@@ -958,11 +1003,26 @@ function renderMust(){
     el.classList.toggle('on'); savePrefs(); renderMain();
   });
 }
-function renderPrefsUI(){ renderPrefWeights(); renderMust(); }
+function renderPrefsUI(){ renderPrefWeights(); renderMust(); renderTiers(); renderPicker(); }
 function savePrefs(){ dbPut('kv','prefs',JSON.parse(JSON.stringify(prefs))).catch(()=>{}); cloudPush(); }
 function applyPrefs(p){ if(!p) return;
   if(p.w) prefs.w={afford:+p.w.afford||0,value:+p.w.value||0,space:+p.w.space||0,amen:+p.w.amen||0};
-  if(Array.isArray(p.must)) prefs.must=p.must.slice(); }
+  if(Array.isArray(p.must)) prefs.must=p.must.slice();
+  if(p.tiers&&typeof p.tiers==='object') prefs.tiers={...p.tiers}; }
+function renderTiers(){
+  const gold=FEATURES.filter(f=>tierOf(f)==='gold'), nice=FEATURES.filter(f=>tierOf(f)==='nice');
+  const mk=(l,cls,title)=>l.map(f=>`<div class="pk ${cls}" data-f="${esc(f)}" title="${title}">${esc(f)}</div>`).join('');
+  $('tierGold').innerHTML=gold.length?mk(gold,'prem on','Move to nice-to-have'):'<span class="tierempty">Nothing gold yet — tap features on the right.</span>';
+  $('tierNice').innerHTML=nice.length?mk(nice,'','Make this gold'):'<span class="tierempty">Everything is gold.</span>';
+  $('tierGoldCnt').textContent=gold.length; $('tierNiceCnt').textContent=nice.length;
+  $('tierGold').querySelectorAll('.pk').forEach(el=>el.onclick=()=>setTier(el.dataset.f,'nice'));
+  $('tierNice').querySelectorAll('.pk').forEach(el=>el.onclick=()=>setTier(el.dataset.f,'gold'));
+}
+function setTier(f,t){ prefs.tiers=prefs.tiers||{};
+  if(DEFAULT_TIERS[f]===t) delete prefs.tiers[f]; else prefs.tiers[f]=t;   // keep only real overrides
+  savePrefs(); renderTiers(); renderPicker(); renderMain();
+}
+$('tierReset').onclick=()=>{ prefs.tiers={}; savePrefs(); renderTiers(); renderPicker(); renderMain(); };
 [['wAfford','afford'],['wValue','value'],['wSpace','space'],['wAmen','amen']].forEach(([id,k])=>{
   $(id).addEventListener('input',()=>{ prefs.w[k]=+$(id).value; $(id+'V').textContent=weightWord(prefs.w[k]); savePrefs(); renderMain(); });
 });
