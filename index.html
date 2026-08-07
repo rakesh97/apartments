@@ -224,6 +224,28 @@
   .featdel:hover{color:var(--bad);}
   .featdel-sp{width:22px;flex:none;}
 
+  /* AI deal check */
+  .keywarn{background:rgba(78,161,255,.10);border:1px solid rgba(78,161,255,.30);color:#bcd4f2;
+           border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.55;margin-bottom:14px;}
+  .keywarn b{color:var(--ink)}
+  .aibox{margin-top:12px;padding:12px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);border-left-width:4px;}
+  .aihead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;}
+  .aiv{font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;padding:4px 10px;border-radius:20px;color:#06213f;}
+  .aiscore{font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;}
+  .aihead .btn{margin-left:auto;padding:4px 9px;font-size:11px;}
+  .aihl{font-size:13.5px;font-weight:700;line-height:1.5;margin-bottom:9px;}
+  .ailist{margin:0 0 8px;padding:0;list-style:none;}
+  .ailist li{font-size:12.5px;line-height:1.5;color:#cfd7e6;padding-left:15px;position:relative;margin-bottom:3px;}
+  .ailist li::before{position:absolute;left:0;top:0;}
+  .ailist.good li::before{content:'✓';color:var(--good);}
+  .ailist.bad li::before{content:'!';color:var(--bad);font-weight:800;}
+  .ailbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 4px;font-weight:700;}
+  .aineg{font-size:12.5px;line-height:1.5;color:var(--accent);background:rgba(78,161,255,.09);border-radius:8px;padding:7px 10px;margin-bottom:8px;}
+  .aistale{font-size:11.5px;color:var(--warn);font-weight:700;margin-bottom:6px;}
+  .aimeta{font-size:10px;color:var(--muted);opacity:.7;}
+  .aierr{color:var(--bad);font-size:12px;margin-top:8px;}
+  .aibadge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:20px;color:#06213f;white-space:nowrap;}
+
   /* recurring-fee editor */
   .feerow{display:flex;gap:8px;margin-bottom:7px;}
   .feerow input{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font-size:14px;}
@@ -353,9 +375,11 @@
         <option value="ppsf">Best value / ft²</option>
         <option value="sqft">Most space</option>
         <option value="prem">Most of your top features</option>
+        <option value="ai">AI deal score</option>
         <option value="name">Name A–Z</option>
       </select>
-      <button class="btn ghost sm" id="clearAll" style="margin-left:auto">Clear all</button>
+      <button class="btn ghost sm" id="aiAll" style="margin-left:auto" title="Ask Claude to judge every apartment in your shortlist">✨ AI-check all</button>
+      <button class="btn ghost sm" id="clearAll">Clear all</button>
     </div>
     <div class="cards" id="viewCards"></div>
     <div id="viewCompare" style="display:none"></div>
@@ -493,6 +517,24 @@
   <section class="page" id="pageSettings">
     <h1>Settings</h1>
     <div class="sub">Personalize how apartments are judged. Saved on this device and synced to the cloud when you're signed in.</div>
+
+    <h3 class="sec">AI deal check</h3>
+    <div class="panel">
+      <div class="prefhint">Let Claude read each apartment against <b>your</b> paycheck, priorities, must-haves and the rest of your shortlist, and say whether it's actually a good deal. Add your own <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">Anthropic API key</a> below — usage is billed to your account.</div>
+      <div class="keywarn">🔒 Your key is stored <b>only in this browser</b>. It is never synced to the cloud, never written to your export backup, and never sent anywhere except directly to Anthropic's API.</div>
+      <div class="addfeat">
+        <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-… — paste your API key">
+        <select class="toolsel" id="aiModel">
+          <option value="claude-sonnet-5">Sonnet 5 — balanced (recommended)</option>
+          <option value="claude-opus-5">Opus 5 — most thorough, costs more</option>
+          <option value="claude-haiku-4-5-20251001">Haiku 4.5 — fastest, cheapest</option>
+        </select>
+        <button class="btn sm" id="aiSave">Save</button>
+        <button class="btn ghost sm" id="aiClear" title="Remove the key from this browser">Clear</button>
+      </div>
+      <div id="aiStatus" class="prefhint" style="margin:0"></div>
+    </div>
+    <div class="foot">Evaluations are cached on each apartment, so they sync across your devices and survive a reload — but the key itself stays here. If your costs change, the card flags the verdict as out of date so you can re-run it.</div>
 
     <h3 class="sec">Rank your features <button class="btn ghost sm" id="featReset" style="float:right">Reset rankings</button></h3>
     <div class="panel">
@@ -978,6 +1020,7 @@ function card(a,i,m,rank,count,badges=true){
       </div>
       <div class="pc"><div class="pros"><h4>Pros</h4><ul>${pros}</ul></div>
         <div class="cons"><h4>Cons</h4><ul>${cons}</ul></div></div>
+      ${aiHTML(a,i)}
       ${notesHTML(a,i)}
       <div style="display:flex;gap:8px;margin-top:12px">
         <button class="btn ghost sm curBtn ${a.current?'curon':''}" data-i="${i}" style="flex:1" title="Use this apartment as the cost baseline others compare against">${a.current?'⌂ Current home':'⌂ Set as current'}</button>
@@ -997,6 +1040,7 @@ function sortIdx(idx){
     ppsf:(x,y)=>(ppsfOf(apts[x])??Infinity)-(ppsfOf(apts[y])??Infinity),
     sqft:(x,y)=>(+apts[y].sqft||0)-(+apts[x].sqft||0),
     prem:(x,y)=>featRaw(apts[y])-featRaw(apts[x]),
+    ai:(x,y)=>((apts[y].ai&&apts[y].ai.score)??-1)-((apts[x].ai&&apts[x].ai.score)??-1),
     name:(x,y)=>String(apts[x].name||'').localeCompare(String(apts[y].name||'')),
   }[sortKey]||((x,y)=>total(apts[x])-total(apts[y]));
   return [...idx].sort(f);
@@ -1043,6 +1087,7 @@ function renderCompare(idx,m){
     return `<tr>
       <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}${a.current?' <span style="color:var(--gold)" title="Your current home">⌂</span>':''}</b>${a.noGym?`<br><span style="color:var(--stretch);font-size:11px" title="No gym in building${extGymCost(a)>0?' — external membership '+money(extGymCost(a))+'/mo':''}">⚠ no gym${extGymCost(a)>0?' · '+money(extGymCost(a))+'/mo':''}</span>`:''}${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
       <td class="${bS?'best':''}"><b>${sc}</b></td>
+      <td>${a.ai?`${aiBadge(a)} <b>${a.ai.score}</b>`:'<span style="color:var(--muted)">—</span>'}</td>
       <td class="${bT?'best':''}"><b>${money(t)}</b></td>
       <td style="color:${v.color}">${pct.toFixed(1)}%</td>
       <td><span class="verdict" style="color:${v.color};border-color:${v.color}">${v.label}</span></td>
@@ -1056,7 +1101,7 @@ function renderCompare(idx,m){
     </tr>`;
   }).join('');
   box.innerHTML=`<div class="compareWrap"><table class="ctable">
-    <thead><tr><th>Apartment</th><th>Match</th><th>All-in /mo</th><th>% pay</th><th>Verdict</th><th>Layout</th><th>Sq ft</th><th>$ / ft²</th><th>Left /mo</th><th>vs Current</th><th>Features</th><th></th></tr></thead>
+    <thead><tr><th>Apartment</th><th>Match</th><th>AI deal</th><th>All-in /mo</th><th>% pay</th><th>Verdict</th><th>Layout</th><th>Sq ft</th><th>$ / ft²</th><th>Left /mo</th><th>vs Current</th><th>Features</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
   wireActions(box);
 }
@@ -1080,6 +1125,7 @@ function compactTile(a,i,m){
       <div class="ctop"><b>${a.current?'⌂ ':''}${esc(a.name||'Apartment')}</b></div>
       <div class="cspecs">${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}${a.sqft?' · '+(+a.sqft).toLocaleString()+' ft²':''}${a.floor?' · '+esc(a.floor)+'F':''}</div>
       <div class="cnums"><span class="cmoney">${money(t)}<i>/mo</i></span><span class="cverd" style="color:${v.color}">${pct.toFixed(1)}% · ${v.label}</span></div>
+      ${a.ai?`<div>${aiBadge(a)} <span style="font-size:11.5px;color:var(--muted)">${a.ai.score}/100</span></div>`:''}
       ${cmpLine}
       ${a.noGym?`<div class="cspecs" style="color:var(--stretch);font-weight:700">⚠ No gym in building${extGymCost(a)>0?` · ${money(extGymCost(a))}/mo external`:''}</div>`:''}
       ${prem?`<div class="cprem">★ ${esc(prem)}</div>`:''}
@@ -1176,6 +1222,9 @@ function renderVersus(idx,m){
       ${R('% of take-home',pctA,pctB,'low',pc)}
       ${R('Left over /mo',m-tA,m-tB,'high')}
       ${R('Match score',scoreOf(A),scoreOf(B),'high',num)}
+      ${(A.ai||B.ai)?R('AI deal score',A.ai?A.ai.score:null,B.ai?B.ai.score:null,'high',num):''}
+      ${(A.ai||B.ai)?T('AI verdict',A.ai?A.ai.verdict:'',B.ai?B.ai.verdict:''):''}
+      ${(A.ai||B.ai)?T('AI take',A.ai?A.ai.headline:'',B.ai?B.ai.headline:''):''}
       ${G('Rent & concessions')}
       ${R('Net-effective rent',netRent(A),netRent(B),'low')}
       ${R('Gross rent (at renewal)',+A.rent||0,+B.rent||0,'low')}
@@ -1208,6 +1257,165 @@ function renderVersus(idx,m){
   $('vsSelB').onchange=e=>{ vsB=+e.target.value; if(vsA===vsB) vsA=idx.find(i=>i!==vsB); renderMain(); };
   $('vsSwap').onclick=()=>{ const t=vsA; vsA=vsB; vsB=t; renderMain(); };
 }
+/* ================= AI deal check =================
+   The API key lives ONLY in this browser's IndexedDB. It is deliberately kept
+   out of cloudPush() and out of the export payload — both build from
+   apts/income/prefs, and the key is never placed in any of them. */
+let aiKeyCache=null;
+const aiGetKey=async()=>{ if(aiKeyCache!=null) return aiKeyCache;
+  try{ aiKeyCache=(await dbGet('kv','aikey'))||''; }catch(e){ aiKeyCache=''; } return aiKeyCache; };
+const aiSetKey=async k=>{ aiKeyCache=k; await dbPut('kv','aikey',k); };
+const aiModel=()=>prefs.aiModel||'claude-sonnet-5';
+const AI_COLORS={'great deal':'var(--good)','solid':'var(--ok)','fair':'var(--warn)','overpriced':'var(--bad)'};
+const aiColor=v=>AI_COLORS[String(v||'').toLowerCase()]||'var(--muted)';
+/* fingerprint of everything a verdict depends on — lets us flag stale results */
+const hash32=s=>{ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; };
+/* values are normalised so a no-op edit (undefined → 0) doesn't read as a change */
+const aiSig=a=>hash32(JSON.stringify([+a.rent||0,+a.gym||0,+a.elec||0,+a.ins||0,+a.free||0,+a.bonus||0,
+  +a.lease||12,+a.sqft||0,!!a.noGym,+a.extGym||0,
+  (a.fees||[]).map(f=>[String(f.label||''),+f.amt||0]),[...(a.features||[])].sort(),
+  Math.round(monthlyNet()),gymReimb(),[...(prefs.must||[])].sort(),prefs.w]));
+
+async function aiCall(prompt){
+  const key=await aiGetKey();
+  if(!key) throw new Error('Add your Anthropic API key in Settings first.');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,
+      'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:aiModel(),max_tokens:1100,messages:[{role:'user',content:prompt}]})
+  });
+  if(!r.ok){
+    let msg='API error '+r.status;
+    try{ const e=await r.json(); if(e&&e.error&&e.error.message) msg=e.error.message; }catch(_){}
+    if(r.status===401) msg='That API key was rejected — check it in Settings.';
+    throw new Error(msg);
+  }
+  const j=await r.json();
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+function aiParse(t){
+  let s=String(t||'').trim();
+  const f=s.match(/```(?:json)?\s*([\s\S]*?)```/); if(f) s=f[1].trim();
+  const a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a>=0&&b>a) s=s.slice(a,b+1);
+  return JSON.parse(s);
+}
+/* Everything the model needs: this apartment, your finances, your priorities,
+   your current-home baseline, and the rest of the shortlist for context. */
+function aiPrompt(a){
+  const m=monthlyNet(), t=total(a), pct=m?t/m*100:0;
+  const cur=currentApt(), d=curDelta(a);
+  const f=+a.free||0, b=+a.bonus||0;
+  const conc=[f>0?f+' months free':'',b>0?money(b)+' move-in bonus':''].filter(Boolean).join(' + ')||'none';
+  const fees=feesOf(a).map(x=>`${x.label||'fee'} ${money(+x.amt||0)}`).join(', ')||'none';
+  const rank=(prefs.featCustom||[]).length||prefs.featW
+    ? catalog().map(x=>`${x}:${weightOf(x)}/5`).filter(x=>!/:3\/5$/.test(x)).join(', ')||'all neutral'
+    : 'all neutral';
+  const peers=apts.filter(x=>!x.archived&&x!==a)
+    .sort((x,y)=>total(x)-total(y))
+    .map(x=>`- ${x.name||'?'}: ${money(total(x))}/mo all-in${x.sqft?', '+x.sqft+' ft²':''}, ${(x.features||[]).length} features`)
+    .join('\n')||'(none)';
+  return `You are helping me decide whether a NYC apartment is a good deal. Be blunt and specific — I want a real opinion, not a summary of the numbers I already gave you.
+
+MY FINANCES
+- Monthly take-home: ${money(m)}
+- Comfortable housing budget (35%): ${money(m*.35)}; stretch ceiling (45%): ${money(m*.45)}
+- Employer gym reimbursement: ${money(gymReimb())}/mo
+
+MY PRIORITIES (weights out of 100)
+- Affordability ${prefs.w.afford}, value per ft² ${prefs.w.value}, space ${prefs.w.space}, features ${prefs.w.amen}
+- Must-haves (non-negotiable): ${(prefs.must||[]).join(', ')||'none set'}
+- Feature importance where I deviated from neutral: ${rank}
+
+THE APARTMENT: ${a.name||'Apartment'}
+- Layout: ${a.beds||'?'}, ${a.baths||'?'} bath${a.sqft?', '+a.sqft+' ft²':', square footage not recorded'}${a.floor?', floor '+a.floor:''}
+- Gross rent ${money(+a.rent||0)}/mo; concession: ${conc}; lease ${+a.lease||12} months
+- Net-effective rent ${money(netRent(a))}/mo — reverts to ${money(+a.rent||0)} at renewal (${money(concValue(a))}/mo jump)
+- Building gym/amenity fee ${money(+a.gym||0)}${a.noGym?`; NO GYM IN BUILDING, external membership ${money(extGymCost(a))}/mo`:''}
+- Other recurring fees: ${fees}
+- Electricity ${money(+a.elec||0)}, insurance ${money(+a.ins||0)}
+- ALL-IN TOTAL: ${money(t)}/mo = ${pct.toFixed(1)}% of my take-home${ppsfOf(a)!=null?`, $${ppsfOf(a).toFixed(2)}/ft²`:''}
+- Features: ${(a.features||[]).join(', ')||'none recorded'}
+- Missing must-haves: ${missingMust(a).join(', ')||'none'}
+- My pros: ${(a.pros||[]).join('; ')||'none'}
+- My cons: ${(a.cons||[]).join('; ')||'none'}
+- My notes: ${(a.notes||'').trim()||'none'}
+
+${cur?`MY CURRENT HOME: ${cur.name||'?'} at ${money(total(cur))}/mo all-in.${d!=null?` This apartment is ${money(Math.abs(d))}/mo ${d<0?'CHEAPER':'MORE EXPENSIVE'} than it.`:' This IS my current home.'}`:'I have not marked a current home.'}
+
+THE REST OF MY SHORTLIST (cheapest first)
+${peers}
+
+Judge THIS apartment as a deal for ME specifically. Weigh: is the price fair for what it offers versus my other options; does the concession hide a renewal cliff; do the fees and any external gym cost make it worse than it looks; does it break my must-haves; is the %-of-income sustainable. Reward genuine value, penalise deals that only look good in year one.
+
+Reply with ONLY a JSON object, no prose around it:
+{"verdict":"Great deal"|"Solid"|"Fair"|"Overpriced","score":<0-100 integer>,"headline":"<one sentence, max 20 words, your actual opinion>","reasons":["<2-4 concrete points in its favour, each max 15 words>"],"risks":["<1-3 concrete concerns, each max 15 words>"],"negotiate":"<one specific thing to ask the landlord, max 18 words>"}`;
+}
+async function aiEvaluate(i){
+  const a=apts[i];
+  const txt=await aiCall(aiPrompt(a));
+  const j=aiParse(txt);
+  a.ai={ verdict:String(j.verdict||'Fair'), score:clamp(Math.round(+j.score||0),0,100),
+    headline:String(j.headline||''),
+    reasons:(Array.isArray(j.reasons)?j.reasons:[]).map(String).slice(0,4),
+    risks:(Array.isArray(j.risks)?j.risks:[]).map(String).slice(0,3),
+    negotiate:String(j.negotiate||''), model:aiModel(), ts:Date.now(), sig:aiSig(a) };
+  save();
+}
+/* the panel rendered on each card */
+function aiHTML(a,i){
+  const r=a.ai;
+  if(!r) return `<button class="btn ghost sm aiBtn" data-i="${i}" style="width:100%;margin-top:11px">✨ Is this a good deal?</button>`;
+  const col=aiColor(r.verdict), stale=r.sig!==aiSig(a);
+  const li=(t,arr,cls)=>arr&&arr.length?`<div class="ailbl">${t}</div><ul class="ailist ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  return `<div class="aibox" style="border-left-color:${col}">
+    <div class="aihead">
+      <span class="aiv" style="background:${col}">${esc(r.verdict)}</span>
+      <span class="aiscore">${r.score}/100 deal score</span>
+      <button class="btn ghost sm aiBtn" data-i="${i}" title="Re-run">↻</button>
+    </div>
+    ${r.headline?`<div class="aihl">${esc(r.headline)}</div>`:''}
+    ${li('Why it works',r.reasons,'good')}
+    ${li('Watch out',r.risks,'bad')}
+    ${r.negotiate?`<div class="aineg">💬 ${esc(r.negotiate)}</div>`:''}
+    ${stale?'<div class="aistale">⚠ Costs or priorities changed since this ran — re-check it</div>':''}
+    <div class="aimeta">${esc(r.model||'')} · ${new Date(r.ts).toLocaleDateString()}</div>
+  </div>`;
+}
+const aiBadge=a=>a.ai?`<span class="aibadge" style="background:${aiColor(a.ai.verdict)}">✨ ${esc(a.ai.verdict)}</span>`:'';
+/* shared click handler for every ✨ button */
+function wireAI(el){
+  el.querySelectorAll('.aiBtn').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const i=+b.dataset.i, old=b.textContent;
+    b.textContent='Thinking…'; b.disabled=true;
+    try{ await aiEvaluate(i); renderMain(); }
+    catch(err){
+      b.textContent=old; b.disabled=false;
+      const w=document.createElement('div'); w.className='aierr'; w.textContent='✕ '+err.message;
+      b.parentNode.appendChild(w);
+    }
+  });
+}
+async function aiEvaluateAll(){
+  const btn=$('aiAll'), old=btn.textContent;
+  const idx=[...apts.keys()].filter(i=>!apts[i].archived);
+  if(!idx.length) return;
+  if(!(await aiGetKey())){ alert('Add your Anthropic API key in Settings first.'); location.hash='#/settings'; return; }
+  if(!confirm(`Ask Claude to evaluate all ${idx.length} apartment${idx.length===1?'':'s'}?\n\nThis makes ${idx.length} API calls billed to your Anthropic account.`)) return;
+  btn.disabled=true;
+  let done=0, failed=0;
+  for(const i of idx){
+    btn.textContent=`✨ ${done+failed+1}/${idx.length}…`;
+    try{ await aiEvaluate(i); done++; }catch(e){ failed++; console.warn('ai',e); }
+    renderMain();
+  }
+  btn.textContent=old; btn.disabled=false;
+  if(failed) alert(`Evaluated ${done}. ${failed} failed — check your key and Anthropic account credit.`);
+}
+$('aiAll').onclick=aiEvaluateAll;
+
 function renderArchived(m){
   const archived=[...apts.keys()].filter(i=>apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
   $('noWrap').style.display=archived.length?'block':'none';
@@ -1250,6 +1458,7 @@ function wireCards(el){
     });
   });
   el.querySelectorAll('.curBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setCurrent(+b.dataset.i);});
+  wireAI(el);
   el.querySelectorAll('.editBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();startEdit(+b.dataset.i);});
   el.querySelectorAll('.archiveBtn').forEach(b=>b.onclick=e=>{
     e.stopPropagation(); const i=+b.dataset.i;
@@ -1304,6 +1513,7 @@ function savePrefs(){ dbPut('kv','prefs',JSON.parse(JSON.stringify(prefs))).catc
 function applyPrefs(p){ if(!p) return;
   if(p.w) prefs.w={afford:+p.w.afford||0,value:+p.w.value||0,space:+p.w.space||0,amen:+p.w.amen||0};
   if(Array.isArray(p.must)) prefs.must=p.must.slice();
+  if(p.aiModel) prefs.aiModel=p.aiModel;
   if(p.featW&&typeof p.featW==='object') prefs.featW={...p.featW};
   if(Array.isArray(p.featCustom)) prefs.featCustom=p.featCustom.slice(); }
 /* Feature-ranking editor (Settings): every feature gets a 0–5 importance you set */
@@ -1340,6 +1550,30 @@ function removeCustomFeat(f){
   if(prefs.featW) delete prefs.featW[f];
   savePrefs(); renderFeatRank(); renderPicker(); renderMain();
 }
+/* ---- AI settings: key stays local, model preference syncs ---- */
+const aiStatus=(msg,color)=>{ const el=$('aiStatus'); if(el){ el.innerHTML=msg; el.style.color=color||'var(--muted)'; } };
+async function renderAISettings(){
+  const k=await aiGetKey();
+  $('aiModel').value=aiModel();
+  $('aiKey').value='';
+  $('aiKey').placeholder=k?'•••• key saved on this device — paste a new one to replace':'sk-ant-… — paste your API key';
+  aiStatus(k?'✓ Key saved on this device. Use <b>✨ AI-check all</b> on the Apartments tab, or the button on any card.'
+            :'No key yet — AI deal checks are off.', k?'var(--good)':'var(--muted)');
+}
+$('aiSave').onclick=async()=>{
+  const v=($('aiKey').value||'').trim();
+  if(!v){ aiStatus('Paste a key first.','var(--warn)'); return; }
+  await aiSetKey(v); $('aiKey').value='';
+  aiStatus('Checking…');
+  try{ await aiCall('Reply with exactly: {"ok":true}'); await renderAISettings();
+       aiStatus('✓ Key works. AI deal checks are on.','var(--good)'); }
+  catch(e){ aiStatus('✕ '+esc(e.message),'var(--bad)'); }
+};
+$('aiClear').onclick=async()=>{
+  await aiSetKey(''); $('aiKey').value='';
+  await renderAISettings(); aiStatus('Key removed from this device.','var(--muted)');
+};
+$('aiModel').onchange=()=>{ prefs.aiModel=$('aiModel').value; savePrefs(); };
 $('addFeatBtn').onclick=addCustomFeat;
 $('newFeat').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCustomFeat(); } });
 $('featReset').onclick=()=>{ prefs.featW={}; savePrefs(); renderFeatRank(); renderMain(); };
@@ -1444,7 +1678,9 @@ $('addForm').addEventListener('submit',async e=>{
       fees:readFeeRows(), noGym:f.noGym.checked, extGym:+f.extGym.value||0,
       notes:f.notes.value.trim(),
       pros:splitList(f.pros.value), cons:splitList(f.cons.value) };
-    if(editing!==null) apts[editing]=data; else apts.push(data);
+    /* merge over the previous object so flags the form doesn't own — current
+       home, archived, and the cached AI verdict — survive an edit */
+    if(editing!==null) apts[editing]={...prev,...data}; else apts.push(data);
     view={}; save(); cancelEdit(); await gcBlobs(); await renderAll();
   }catch(err){ alert('Could not save — check the images.'); btn.textContent=old; }
   finally{ btn.disabled=false; }
@@ -1553,6 +1789,7 @@ $('migrateBtn').onclick=migrateLocalPhotos;
   if(inc) applyIncome(inc);
   if(pf) applyPrefs(pf);
   renderPrefsUI();
+  renderAISettings();
   renderAuth();
   if(CLOUD){ try{ await initCloud(); renderAuth(); if(user) await hydrateFromCloud(); }
              catch(e){ console.warn('cloud init failed — running local',e); } }
