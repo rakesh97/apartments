@@ -224,6 +224,56 @@
   .featdel:hover{color:var(--bad);}
   .featdel-sp{width:22px;flex:none;}
 
+  /* recurring-fee editor */
+  .feerow{display:flex;gap:8px;margin-bottom:7px;}
+  .feerow input{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font-size:14px;}
+  .feerow input.fl{flex:1;min-width:0;}
+  .feerow input.fa{width:120px;flex:none;font-variant-numeric:tabular-nums;}
+  .feerow input:focus{outline:none;border-color:var(--accent);}
+  .feerow button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:36px;flex:none;cursor:pointer;font-size:14px;}
+  .feerow button:hover{color:var(--bad);border-color:var(--bad);}
+
+  /* no-gym warning + card notes */
+  .nogym{display:flex;align-items:center;gap:8px;margin:0 0 11px;padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:700;
+         background:rgba(245,158,66,.13);color:var(--stretch);border:1px solid rgba(245,158,66,.32);}
+  .nogym span{font-weight:600;opacity:.9;}
+  .notes{margin:12px 0 0;padding:10px 12px;background:var(--card2);border:1px dashed var(--line);border-radius:10px;
+         font-size:12.5px;line-height:1.55;color:#cfd7e6;white-space:pre-wrap;cursor:text;min-height:16px;}
+  .notes:hover{border-color:var(--accent);}
+  .notes.ph{color:var(--muted);font-style:italic;}
+  .notes .nlbl{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-style:normal;margin-bottom:4px;}
+  textarea.noteedit{width:100%;margin:12px 0 0;background:var(--card2);border:1px solid var(--accent);border-radius:10px;color:var(--ink);
+                    padding:10px 12px;font-size:12.5px;line-height:1.55;font-family:inherit;min-height:74px;resize:vertical;}
+  textarea.noteedit:focus{outline:none;}
+
+  /* versus (two apartments side by side) */
+  .vsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+  .vsbar select{background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 11px;font-size:13.5px;font-weight:600;cursor:pointer;max-width:44%;}
+  .vsbar select:focus{outline:none;border-color:var(--accent);}
+  .vsbar .swap{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 13px;cursor:pointer;font-size:14px;}
+  .vsbar .swap:hover{color:var(--ink);border-color:var(--accent);}
+  .vshead{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .vscard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;overflow:hidden;}
+  .vscard img{width:100%;height:170px;object-fit:cover;display:block;}
+  .vscard .noimg{height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;background:#0a0e17;}
+  .vscard .vb{padding:12px 14px;}
+  .vscard .vb b{font-size:15.5px;}
+  .vscard .vsub{font-size:12px;color:var(--muted);margin-top:3px;}
+  .vsverdict{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;margin-bottom:16px;padding:13px 16px;
+             border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:800;}
+  .vsverdict .yr{font-size:12px;font-weight:600;color:var(--muted);}
+  .vstable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--card);
+           border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .vstable td,.vstable th{padding:10px 13px;border-bottom:1px solid var(--line);}
+  .vstable tr:last-child td,.vstable tr:last-child th{border-bottom:none;}
+  .vstable th.k{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;width:30%;}
+  .vstable td{width:35%;text-align:right;}
+  .vstable td.win{background:rgba(55,201,138,.13);color:var(--good);font-weight:800;}
+  .vstable tr.grp th{background:var(--card2);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+  .vstable td.txt{text-align:left;font-size:12.5px;white-space:pre-wrap;color:#cfd7e6;font-variant-numeric:normal;}
+  .vsonly{color:var(--gold);font-size:12px;}
+  @media(max-width:680px){.vstable th.k{width:34%}.vsbar select{max-width:100%;flex:1}}
+
   /* compare table */
   .compareWrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);}
   .ctable{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;}
@@ -293,6 +343,7 @@
       <div class="seg viewsw">
         <button data-view="cards" class="on">▦ Cards</button>
         <button data-view="compare">☰ Compare</button>
+        <button data-view="versus">⇄ Versus</button>
         <button data-view="compact">▤ Tiles</button>
       </div>
       <label class="tl" for="sortSel">Sort by</label>
@@ -308,6 +359,7 @@
     </div>
     <div class="cards" id="viewCards"></div>
     <div id="viewCompare" style="display:none"></div>
+    <div id="viewVersus" style="display:none"></div>
     <div class="compact" id="viewCompact" style="display:none"></div>
 
     <div id="noWrap" style="display:none">
@@ -332,14 +384,28 @@
           <select name="baths"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3+</option></select></div>
         <div class="fld"><label>Square feet</label><input name="sqft" type="number" step="1" placeholder="550"></div>
         <div class="fld"><label>Floor</label><input name="floor" type="number" step="1" placeholder="44"></div>
-        <div class="fld"><label>Base rent /mo</label><input name="rent" type="number" step="1" placeholder="4410" required></div>
-        <div class="fld"><label>Gym / amenities /mo</label><input name="gym" type="number" step="1" value="0"></div>
-        <div class="fld"><label>Electricity /mo</label><input name="elec" type="number" step="1" value="80"></div>
-        <div class="fld"><label>Renter's insurance /mo</label><input name="ins" type="number" step="1" value="15"></div>
+        <div class="fld"><label>Base rent /mo</label><input name="rent" type="number" step="0.01" placeholder="4410" required></div>
+        <div class="fld"><label>Gym / amenities /mo</label><input name="gym" type="number" step="0.01" value="0"></div>
+        <div class="fld"><label>Electricity /mo</label><input name="elec" type="number" step="0.01" value="80"></div>
+        <div class="fld"><label>Renter's insurance /mo</label><input name="ins" type="number" step="0.01" value="15"></div>
         <div class="fld"><label>Months free (concession)</label><input name="free" type="number" step="0.5" min="0" value="0"></div>
-        <div class="fld"><label>Move-in bonus ($ one-time)</label><input name="bonus" type="number" step="1" min="0" value="0" placeholder="1500" title="A flat cash concession — spread over the lease to give net-effective rent"></div>
+        <div class="fld"><label>Move-in bonus ($ one-time)</label><input name="bonus" type="number" step="0.01" min="0" value="0" placeholder="1500" title="A flat cash concession — spread over the lease to give net-effective rent"></div>
         <div class="fld"><label>Lease length (months)</label><input name="lease" type="number" step="1" value="12"></div>
         <div class="fld"><label>&nbsp;</label><div style="display:flex;gap:8px"><button class="btn" id="submitBtn" type="submit">+ Add apartment</button><button class="btn ghost" id="cancelEdit" type="button" style="display:none">Cancel</button></div></div>
+
+        <div class="divider">Other recurring fees</div>
+        <div class="pkgrp">
+          <div class="lbl">Monthly charges beyond rent — utility fee, 421-a fee, trash, common charges…</div>
+          <div id="feeRows"></div>
+          <button class="btn ghost sm" id="addFeeBtn" type="button" style="margin-top:9px">+ Add a fee</button>
+        </div>
+
+        <div class="divider">Gym</div>
+        <div class="fld full"><div class="chk" style="margin:0">
+          <input type="checkbox" name="noGym" id="noGymBox">
+          <label for="noGymBox" style="text-transform:none;letter-spacing:0;font-size:13px;cursor:pointer">No gym in this building — I'd join an outside gym</label>
+        </div></div>
+        <div class="fld"><label>External gym /mo</label><input name="extGym" type="number" step="0.01" min="0" value="0" placeholder="90" title="Monthly membership you'd pay because the building has no gym"></div>
 
         <div class="divider">Features</div>
         <div class="pkgrp"><div class="lbl">Tap the features this apartment has — rank how much each matters in <a href="#/settings" style="color:var(--accent);text-decoration:none">Settings</a></div><div class="picker" id="pkAll"></div></div>
@@ -352,6 +418,7 @@
         <div class="fld"><label>…or floor plan URL</label><input name="planUrl" placeholder="https://…"></div>
         <div class="fld half"><label>Listing URL</label><input name="listing" type="url" placeholder="https://streeteasy.com/…"></div>
 
+        <div class="fld full"><label>Notes — anything that doesn't fit pros/cons</label><textarea name="notes" placeholder="Broker said they'd waive the fee… ask about renewal rate…"></textarea></div>
         <div class="fld full"><label>Pros (one per line, or comma-separated)</label><textarea name="pros"></textarea></div>
         <div class="fld full"><label>Cons (one per line, or comma-separated)</label><textarea name="cons"></textarea></div>
         <div class="fld full"><div class="chk" style="margin:0"><input type="checkbox" id="keepImgs" checked><label for="keepImgs" style="text-transform:none;letter-spacing:0;font-size:12px;cursor:pointer">When editing: keep existing images unless I upload new ones</label></div></div>
@@ -366,7 +433,7 @@
 
     <h3 class="sec">Your take-home pay</h3>
     <div class="panel income">
-      <div class="fld"><label>Net pay / paycheck</label><input id="net" type="number" value="4467" step="1"></div>
+      <div class="fld"><label>Net pay / paycheck</label><input id="net" type="number" value="4467" step="0.01"></div>
       <div class="fld"><label>Pay frequency</label>
         <select id="freq">
           <option value="2.16667">Biweekly (every 2 wks)</option>
@@ -375,10 +442,10 @@
           <option value="1">Monthly</option>
         </select>
       </div>
-      <div class="fld small"><label>Loan payback / check</label><input id="loan" type="number" value="342.96" step="1">
+      <div class="fld small"><label>Loan payback / check</label><input id="loan" type="number" value="342.96" step="0.01">
         <label class="chk"><input id="loanOn" type="checkbox"> loans paid off</label>
       </div>
-      <div class="fld small"><label>Gym reimbursement /mo</label><input id="gymReimb" type="number" value="0" step="1" placeholder="0">
+      <div class="fld small"><label>Gym reimbursement /mo</label><input id="gymReimb" type="number" value="0" step="0.01" placeholder="0">
         <label class="chk" style="pointer-events:none;visibility:hidden">spacer</label>
       </div>
       <div class="readout">
@@ -445,7 +512,9 @@
 
 <script>
 const $=id=>document.getElementById(id);
-const money=n=>'$'+Math.round(n).toLocaleString();
+/* whole dollars stay clean ($3,514); real cents survive ($3,514.50) */
+const money=n=>{const r=Math.round((+n||0)*100)/100, a=Math.abs(r);
+  return (r<0?'-':'')+'$'+a.toLocaleString(undefined,{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2});};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mb=b=>(b/1048576).toFixed(1)+' MB';
 
@@ -680,10 +749,18 @@ function concLabel(a){
   return p.length?`Rent (net-eff, ${p.join(' + ')})`:'Base rent';
 }
 const gymReimb=()=>+$('gymReimb').value||0;
-/* reimbursement offsets the building's gym/amenity fee — never below $0, never more than the fee itself */
-const gymApplied=a=>Math.min(gymReimb(),+a.gym||0);
-const gymNet=a=>(+a.gym||0)-gymApplied(a);
-const total=a=>netRent(a)+gymNet(a)+(+a.elec||0)+(+a.ins||0);
+/* External gym: when the building has none, an outside membership is a real
+   monthly cost of living here. Counted only when the no-gym box is ticked. */
+const extGymCost=a=>a.noGym?(+a.extGym||0):0;
+/* Total gym spend = building amenity fee + any external membership. The employer
+   reimbursement offsets whichever gym you actually pay for, capped at the benefit. */
+const gymGross=a=>(+a.gym||0)+extGymCost(a);
+const gymApplied=a=>Math.min(gymReimb(),gymGross(a));
+const gymNet=a=>gymGross(a)-gymApplied(a);
+/* recurring building fees — utility, 421-a, trash, common charges, … */
+const feesOf=a=>(a.fees||[]).filter(f=>f&&(f.label||+f.amt));
+const feesTotal=a=>feesOf(a).reduce((s,f)=>s+(+f.amt||0),0);
+const total=a=>netRent(a)+gymNet(a)+feesTotal(a)+(+a.elec||0)+(+a.ins||0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hasFeat=(a,f)=>(a.features||[]).some(x=>String(x).toLowerCase()===String(f).toLowerCase());
 const missingMust=a=>(prefs.must||[]).filter(f=>!hasFeat(a,f));
@@ -833,6 +910,29 @@ function chipsHTML(a){
   const s=[...f].sort((x,y)=>weightOf(y)-weightOf(x));   // your highest-ranked first
   return `<div class="chips">${s.map(x=>`<span class="chip prem">${esc(x)}</span>`).join('')}</div>`;
 }
+/* itemized monthly cost lines — rent, concession revert, gym, fees, utilities */
+const cRow=(k,v,extra='')=>`<div class="row"><span>${k}</span><span class="v"${extra}>${money(v)}</span></div>`;
+function costRows(a){
+  const r=[cRow(concLabel(a),netRent(a))];
+  if(concValue(a)>0) r.push(`<div class="row" style="border-bottom-style:solid;opacity:.72;font-size:12px"><span>↳ reverts to ${money(+a.rent||0)} at renewal</span><span class="v" style="color:var(--warn)">+${money(concValue(a))}/mo</span></div>`);
+  if(+a.gym>0) r.push(cRow('Gym / amenities',+a.gym));
+  if(extGymCost(a)>0) r.push(cRow('External gym membership',extGymCost(a),' style="color:var(--stretch)"'));
+  if(gymApplied(a)>0) r.push(`<div class="row"><span style="color:var(--good)">Gym reimbursement</span><span class="v" style="color:var(--good)">–${money(gymApplied(a))}</span></div>`);
+  feesOf(a).forEach(f=>r.push(cRow(esc(f.label||'Other fee'),+f.amt||0)));
+  r.push(cRow('Electricity',+a.elec||0));
+  r.push(cRow("Renter's insurance",+a.ins||0));
+  return r.join('');
+}
+/* warns that living here means paying for an outside gym */
+const noGymHTML=a=>a.noGym
+  ? `<div class="nogym">⚠ No gym in this building${extGymCost(a)>0?` — <span>external membership ${money(extGymCost(a))}/mo, counted in the total</span>`:` — <span>you'd join an outside gym</span>`}</div>`
+  : '';
+/* click-to-edit notes, right on the card */
+function notesHTML(a,i){
+  const n=(a.notes||'').trim();
+  return `<div class="notes ${n?'':'ph'}" data-note="${i}" title="Click to edit">
+    <span class="nlbl">Notes</span>${n?esc(n):'Click to add a note…'}</div>`;
+}
 function card(a,i,m,rank,count,badges=true){
   const nr=netRent(a), t=total(a), pct=m?t/m*100:0, left=m-t;
   const v=verdict(pct), free=+a.free||0;
@@ -849,7 +949,7 @@ function card(a,i,m,rank,count,badges=true){
     ${mediaHTML(a,i)}
     <div class="body">
       <h2>${esc(a.name||'Apartment')}</h2>
-      ${specsHTML(a)}${chipsHTML(a)}${supHTML}
+      ${specsHTML(a)}${chipsHTML(a)}${supHTML}${noGymHTML(a)}
       <div class="hero">
         <div class="cell" style="border-color:rgba(78,161,255,.4)">
           <div class="k">Total /mo</div>
@@ -868,11 +968,7 @@ function card(a,i,m,rank,count,badges=true){
         </div>`:''}
       </div>
       ${cmpHTML(a)}
-      <div class="row"><span>${concLabel(a)}</span><span class="v">${money(nr)}</span></div>
-      ${concValue(a)>0?`<div class="row" style="border-bottom-style:solid;opacity:.72;font-size:12px"><span>↳ reverts to ${money(+a.rent||0)} at renewal</span><span class="v" style="color:var(--warn)">+${money(concValue(a))}/mo</span></div>`:''}
-      <div class="row"><span>Gym / amenities${gymApplied(a)>0?` <span style="color:var(--good)">(–${money(gymApplied(a))} reimb)</span>`:''}</span><span class="v">${money(gymNet(a))}</span></div>
-      <div class="row"><span>Electricity</span><span class="v">${money(+a.elec||0)}</span></div>
-      <div class="row"><span>Renter's insurance</span><span class="v">${money(+a.ins||0)}</span></div>
+      ${costRows(a)}
       <div class="row tot"><span>Total housing /mo</span><span class="v">${money(t)}</span></div>
       <div class="gauge"><i style="width:${Math.min(pct/50*100,100)}%;background:${v.color}"></i></div>
       <div class="gaugelbl"><span>${pct.toFixed(1)}% of take-home</span><span>target ≤40%</span></div>
@@ -882,6 +978,7 @@ function card(a,i,m,rank,count,badges=true){
       </div>
       <div class="pc"><div class="pros"><h4>Pros</h4><ul>${pros}</ul></div>
         <div class="cons"><h4>Cons</h4><ul>${cons}</ul></div></div>
+      ${notesHTML(a,i)}
       <div style="display:flex;gap:8px;margin-top:12px">
         <button class="btn ghost sm curBtn ${a.current?'curon':''}" data-i="${i}" style="flex:1" title="Use this apartment as the cost baseline others compare against">${a.current?'⌂ Current home':'⌂ Set as current'}</button>
         <button class="btn ghost sm editBtn" data-i="${i}" style="flex:1">Edit</button>
@@ -913,9 +1010,11 @@ function renderMain(){
   idx=sortIdx(idx);
   $('viewCards').style.display   = viewMode==='cards'   ?'grid' :'none';
   $('viewCompare').style.display = viewMode==='compare' ?'block':'none';
+  $('viewVersus').style.display  = viewMode==='versus'  ?'block':'none';
   $('viewCompact').style.display = viewMode==='compact' ?'grid' :'none';
   if(viewMode==='cards')        renderCards(idx,m);
   else if(viewMode==='compare') renderCompare(idx,m);
+  else if(viewMode==='versus')  renderVersus(idx,m);
   else                          renderCompact(idx,m);
   renderArchived(m);
 }
@@ -942,7 +1041,7 @@ function renderCompare(idx,m){
           bP=multi&&pp!=null&&c.ppsfMin!=null&&pp<=c.ppsfMin+1e-6,
           bF=multi&&fr>0&&fr>=c.featMax, bS=multi&&sc>=maxScore;
     return `<tr>
-      <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}${a.current?' <span style="color:var(--gold)" title="Your current home">⌂</span>':''}</b>${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
+      <th class="stick"><div class="cname">${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}<div><b>${esc(a.name||'Apartment')}${a.current?' <span style="color:var(--gold)" title="Your current home">⌂</span>':''}</b>${a.noGym?`<br><span style="color:var(--stretch);font-size:11px" title="No gym in building${extGymCost(a)>0?' — external membership '+money(extGymCost(a))+'/mo':''}">⚠ no gym${extGymCost(a)>0?' · '+money(extGymCost(a))+'/mo':''}</span>`:''}${a.listing?`<br><a class="clink" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div></div></th>
       <td class="${bS?'best':''}"><b>${sc}</b></td>
       <td class="${bT?'best':''}"><b>${money(t)}</b></td>
       <td style="color:${v.color}">${pct.toFixed(1)}%</td>
@@ -982,6 +1081,7 @@ function compactTile(a,i,m){
       <div class="cspecs">${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}${a.sqft?' · '+(+a.sqft).toLocaleString()+' ft²':''}${a.floor?' · '+esc(a.floor)+'F':''}</div>
       <div class="cnums"><span class="cmoney">${money(t)}<i>/mo</i></span><span class="cverd" style="color:${v.color}">${pct.toFixed(1)}% · ${v.label}</span></div>
       ${cmpLine}
+      ${a.noGym?`<div class="cspecs" style="color:var(--stretch);font-weight:700">⚠ No gym in building${extGymCost(a)>0?` · ${money(extGymCost(a))}/mo external`:''}</div>`:''}
       ${prem?`<div class="cprem">★ ${esc(prem)}</div>`:''}
       ${supHTML}
       <div class="cact"><button class="btn ghost sm ${a.current?'curon':''}" data-act="cur" data-i="${i}" title="Set as current home">⌂</button><button class="btn ghost sm" data-act="edit" data-i="${i}">Edit</button><button class="btn ghost sm" data-act="arch" data-i="${i}">${a.archived?'↩ Restore':'✕ Not interested'}</button>${a.listing?`<a class="btn ghost sm" href="${esc(a.listing)}" target="_blank" rel="noopener">Listing ↗</a>`:''}</div>
@@ -991,6 +1091,122 @@ function renderCompact(idx,m){
   const box=$('viewCompact');
   box.innerHTML=idx.length?idx.map(i=>compactTile(apts[i],i,m)).join(''):emptyMsg();
   wireActions(box);
+}
+/* ---- recurring-fee editor (add/edit form) ---- */
+function addFeeRow(label,amt){
+  const box=$('feeRows');
+  const row=document.createElement('div');
+  row.className='feerow';
+  row.innerHTML=`<input class="fl" placeholder="Fee name — e.g. 421-a fee, utility fee">
+    <input class="fa" type="number" step="0.01" placeholder="0.00">
+    <button type="button" title="Remove this fee">✕</button>`;
+  row.querySelector('.fl').value=label||'';
+  row.querySelector('.fa').value=(amt==null||amt==='')?'':amt;
+  row.querySelector('button').onclick=()=>row.remove();
+  box.appendChild(row);
+}
+const setFeeRows=fees=>{ $('feeRows').innerHTML=''; (fees||[]).forEach(f=>addFeeRow(f.label,f.amt)); };
+const readFeeRows=()=>[...$('feeRows').querySelectorAll('.feerow')]
+  .map(r=>({label:r.querySelector('.fl').value.trim(), amt:+r.querySelector('.fa').value||0}))
+  .filter(f=>f.label||f.amt);
+$('addFeeBtn').onclick=()=>addFeeRow('','');
+
+/* ================= Versus: two apartments, side by side ================= */
+let vsA=null, vsB=null, vsInit=false;
+function vsResolve(idx){
+  if(!vsInit){ vsInit=true;
+    try{ const s=JSON.parse(localStorage.getItem('aptVs')||'null');
+      if(Array.isArray(s)){
+        const fa=idx.find(i=>apts[i].name===s[0]), fb=idx.find(i=>apts[i].name===s[1]);
+        if(fa!=null) vsA=fa; if(fb!=null) vsB=fb;
+      } }catch(e){}
+  }
+  if(!idx.includes(vsA)){ const c=idx.find(i=>apts[i].current); vsA=(c!=null)?c:idx[0]; }
+  if(!idx.includes(vsB)||vsB===vsA){ const o=idx.find(i=>i!==vsA); vsB=(o!=null)?o:idx[0]; }
+  try{ localStorage.setItem('aptVs',JSON.stringify([apts[vsA].name,apts[vsB].name])); }catch(e){}
+}
+const concDesc=a=>{ const f=+a.free||0,b=+a.bonus||0,p=[];
+  if(f>0) p.push(f+' mo free'); if(b>0) p.push(money(b)+' move-in bonus');
+  return p.join(' + ')||'None'; };
+const feeListTxt=a=>feesOf(a).map(f=>`${f.label||'Fee'} — ${money(+f.amt||0)}`).join('\n')||'—';
+function renderVersus(idx,m){
+  const box=$('viewVersus');
+  if(idx.length<2){ box.innerHTML='<div class="empty">Add at least two apartments to compare side by side.</div>'; return; }
+  vsResolve(idx);
+  const A=apts[vsA], B=apts[vsB];
+  const tA=total(A), tB=total(B), d=tB-tA;
+  const pctA=m?tA/m*100:0, pctB=m?tB/m*100:0;
+  /* numeric row: highlights the better side. dir 'low' = smaller wins */
+  const R=(k,a,b,dir,fmt)=>{
+    const f=fmt||money; let ca='',cb='';
+    if(dir&&a!=null&&b!=null&&Math.abs(a-b)>0.005){ const aw=dir==='low'?a<b:a>b; ca=aw?'win':''; cb=aw?'':'win'; }
+    return `<tr><th class="k">${k}</th><td class="${ca}">${a==null?'—':f(a)}</td><td class="${cb}">${b==null?'—':f(b)}</td></tr>`;
+  };
+  const T=(k,a,b)=>`<tr><th class="k">${k}</th><td class="txt">${esc(a)||'—'}</td><td class="txt">${esc(b)||'—'}</td></tr>`;
+  const G=k=>`<tr class="grp"><th colspan="3">${k}</th></tr>`;
+  const num=x=>String(x), pc=x=>x.toFixed(1)+'%', sqf=x=>x.toLocaleString()+' ft²', dol=x=>'$'+x.toFixed(2);
+  const fa=new Set(A.features||[]), fb=new Set(B.features||[]);
+  const onlyA=[...fa].filter(f=>!fb.has(f)), onlyB=[...fb].filter(f=>!fa.has(f));
+  const shared=[...fa].filter(f=>fb.has(f));
+  const missA=missingMust(A), missB=missingMust(B);
+  const head=(a,i)=>{ const ph=(a.photos||[])[0], src=ph?srcOf(ph):'';
+    const v=verdict(m?total(a)/m*100:0);
+    return `<div class="vscard" style="border-top-color:${v.color}">
+      ${src?`<img src="${esc(src)}" alt="">`:'<div class="noimg">No photo</div>'}
+      <div class="vb"><b>${a.current?'⌂ ':''}${esc(a.name||'Apartment')}</b>
+        <div class="vsub">${esc(a.beds||'—')}${a.baths?' · '+esc(a.baths)+' ba':''}${a.sqft?' · '+(+a.sqft).toLocaleString()+' ft²':''}${a.floor?' · '+esc(a.floor)+'F':''}</div>
+      </div></div>`; };
+  const verdictLine = Math.abs(d)<.005
+    ? '<div class="vsverdict">Identical all-in cost</div>'
+    : `<div class="vsverdict"><span style="color:${d>0?'var(--good)':'var(--bad)'}">
+        ${esc((d>0?A:B).name||'Apartment')} is ${money(Math.abs(d))}/mo cheaper</span>
+        <span class="yr">${money(Math.abs(d)*12)} over a year</span></div>`;
+  const opts=sel=>idx.map(j=>`<option value="${j}"${j===sel?' selected':''}>${esc(apts[j].name||'Apartment')}</option>`).join('');
+  box.innerHTML=`
+    <div class="vsbar">
+      <select id="vsSelA">${opts(vsA)}</select>
+      <button class="swap" id="vsSwap" title="Swap sides">⇄</button>
+      <select id="vsSelB">${opts(vsB)}</select>
+    </div>
+    <div class="vshead">${head(A)}${head(B)}</div>
+    ${verdictLine}
+    <table class="vstable">
+      ${G('Bottom line')}
+      ${R('All-in /mo',tA,tB,'low')}
+      ${R('% of take-home',pctA,pctB,'low',pc)}
+      ${R('Left over /mo',m-tA,m-tB,'high')}
+      ${R('Match score',scoreOf(A),scoreOf(B),'high',num)}
+      ${G('Rent & concessions')}
+      ${R('Net-effective rent',netRent(A),netRent(B),'low')}
+      ${R('Gross rent (at renewal)',+A.rent||0,+B.rent||0,'low')}
+      ${R('Concession value /mo',concValue(A),concValue(B),'high')}
+      ${T('Concession',concDesc(A),concDesc(B))}
+      ${R('Lease length',+A.lease||12,+B.lease||12,null,x=>x+' mo')}
+      ${G('Other monthly costs')}
+      ${R('Gym / amenities',+A.gym||0,+B.gym||0,'low')}
+      ${R('External gym',extGymCost(A),extGymCost(B),'low')}
+      ${R('Gym reimbursement',-gymApplied(A),-gymApplied(B),'low')}
+      ${R('Other fees',feesTotal(A),feesTotal(B),'low')}
+      ${T('Fee breakdown',feeListTxt(A),feeListTxt(B))}
+      ${R('Electricity',+A.elec||0,+B.elec||0,'low')}
+      ${R("Renter's insurance",+A.ins||0,+B.ins||0,'low')}
+      ${G('Space')}
+      ${R('Square feet',+A.sqft||null,+B.sqft||null,'high',sqf)}
+      ${R('$ / ft² (all-in)',ppsfOf(A),ppsfOf(B),'low',dol)}
+      ${R('Floor',+A.floor||null,+B.floor||null,'high',num)}
+      ${G('Features')}
+      ${R('Feature score (your ranking)',featRaw(A),featRaw(B),'high',num)}
+      ${T('Only this one has',onlyA.join(', '),onlyB.join(', '))}
+      ${T('Missing must-haves',missA.join(', ')||'None ✓',missB.join(', ')||'None ✓')}
+      <tr><th class="k">Shared</th><td class="txt" colspan="2">${shared.length?esc(shared.join(', ')):'—'}</td></tr>
+      ${G('Your notes')}
+      ${T('Notes',(A.notes||'').trim(),(B.notes||'').trim())}
+      ${T('Pros',(A.pros||[]).join('\n'),(B.pros||[]).join('\n'))}
+      ${T('Cons',(A.cons||[]).join('\n'),(B.cons||[]).join('\n'))}
+    </table>`;
+  $('vsSelA').onchange=e=>{ vsA=+e.target.value; if(vsB===vsA) vsB=idx.find(i=>i!==vsA); renderMain(); };
+  $('vsSelB').onchange=e=>{ vsB=+e.target.value; if(vsA===vsB) vsA=idx.find(i=>i!==vsB); renderMain(); };
+  $('vsSwap').onclick=()=>{ const t=vsA; vsA=vsB; vsB=t; renderMain(); };
 }
 function renderArchived(m){
   const archived=[...apts.keys()].filter(i=>apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
@@ -1016,6 +1232,22 @@ function wireCards(el){
   el.querySelectorAll('.del').forEach(b=>b.onclick=async e=>{
     e.stopPropagation(); const i=+b.dataset.i; apts.splice(i,1); view={};
     if(editing===i) cancelEdit(); save(); await gcBlobs(); renderAll();
+  });
+  /* notes: click the box to swap in a textarea; blur saves, Esc cancels */
+  el.querySelectorAll('[data-note]').forEach(d=>d.onclick=e=>{
+    e.stopPropagation();
+    const i=+d.dataset.note;
+    const ta=document.createElement('textarea');
+    ta.className='noteedit'; ta.value=apts[i].notes||'';
+    ta.placeholder='Type a note — click away to save';
+    d.replaceWith(ta); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length);
+    let done=false;
+    ta.addEventListener('blur',()=>{ if(done) return; done=true;
+      apts[i].notes=ta.value.trim(); save(); renderMain(); });
+    ta.addEventListener('keydown',ev=>{
+      if(ev.key==='Escape'){ done=true; renderMain(); }
+      ev.stopPropagation();
+    });
   });
   el.querySelectorAll('.curBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setCurrent(+b.dataset.i);});
   el.querySelectorAll('.editBtn').forEach(b=>b.onclick=e=>{e.stopPropagation();startEdit(+b.dataset.i);});
@@ -1165,7 +1397,9 @@ function startEdit(i){
   editing=i; const a=apts[i], f=$('addForm');
   f.name.value=a.name||''; f.rent.value=a.rent||0; f.gym.value=a.gym||0;
   f.elec.value=a.elec||0; f.ins.value=a.ins||0; f.free.value=a.free||0; f.lease.value=a.lease||12;
-  f.bonus.value=a.bonus||0;
+  f.bonus.value=a.bonus||0; f.notes.value=a.notes||'';
+  f.noGym.checked=!!a.noGym; f.extGym.value=a.extGym||0;
+  setFeeRows(a.fees);
   f.beds.value=a.beds||'Studio'; f.baths.value=a.baths||'1';
   f.sqft.value=a.sqft||''; f.floor.value=a.floor||'';
   f.pros.value=(a.pros||[]).join('\n'); f.cons.value=(a.cons||[]).join('\n');
@@ -1183,6 +1417,7 @@ function startEdit(i){
 function cancelEdit(){
   editing=null; const f=$('addForm'); f.reset();
   f.elec.value=80; f.ins.value=15; f.gym.value=0; f.free.value=0; f.lease.value=12; f.bonus.value=0;
+  f.extGym.value=0; f.noGym.checked=false; setFeeRows([]);
   picked=new Set(); renderPicker(); setForm(false);
   $('submitBtn').textContent='+ Add apartment'; $('cancelEdit').style.display='none';
 }
@@ -1206,6 +1441,8 @@ $('addForm').addEventListener('submit',async e=>{
       rent:+f.rent.value, gym:+f.gym.value, elec:+f.elec.value, ins:+f.ins.value,
       free:+f.free.value, bonus:+f.bonus.value||0, lease:+f.lease.value, features:[...picked,...splitList(f.custom.value)],
       photos, floorplan, listing:f.listing.value.trim(),
+      fees:readFeeRows(), noGym:f.noGym.checked, extGym:+f.extGym.value||0,
+      notes:f.notes.value.trim(),
       pros:splitList(f.pros.value), cons:splitList(f.cons.value) };
     if(editing!==null) apts[editing]=data; else apts.push(data);
     view={}; save(); cancelEdit(); await gcBlobs(); await renderAll();
@@ -1224,7 +1461,7 @@ $('exportBtn').onclick=async()=>{
     a.photos=await Promise.all((a.photos||[]).map(async p=>isRef(p)?await blobToDataURL(await dbGet('blobs',p)):p));
     if(isRef(a.floorplan)) a.floorplan=await blobToDataURL(await dbGet('blobs',a.floorplan));
   }
-  const pay={version:6, exported:new Date().toISOString(),
+  const pay={version:7, exported:new Date().toISOString(),
     income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value},
     prefs:JSON.parse(JSON.stringify(prefs)), apartments:out};
   const url=URL.createObjectURL(new Blob([JSON.stringify(pay)],{type:'application/json'}));
