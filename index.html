@@ -224,6 +224,36 @@
   .featdel:hover{color:var(--bad);}
   .featdel-sp{width:22px;flex:none;}
 
+  /* advisor chat */
+  .chatwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  .chatlog{padding:16px 18px;min-height:280px;max-height:min(58vh,620px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+  .msg{display:flex;gap:10px;max-width:100%;}
+  .msg .who{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+  .msg.u .who{background:var(--accent);color:#06213f;}
+  .msg.a .who{background:linear-gradient(135deg,var(--gold),#e0a92e);color:#3a2a05;}
+  .msg .txt{font-size:13.5px;line-height:1.62;color:var(--ink);min-width:0;flex:1;}
+  .msg.u .txt{color:#dbe6f7;}
+  .msg .txt p{margin:0 0 8px;} .msg .txt p:last-child{margin-bottom:0;}
+  .msg .txt ul{margin:0 0 8px;padding-left:19px;} .msg .txt li{margin-bottom:4px;}
+  .msg .txt b{color:#fff;}
+  .msg .txt code{background:var(--card2);padding:1px 5px;border-radius:5px;font-size:12px;}
+  .msg .txt h4{margin:10px 0 5px;font-size:13px;color:var(--accent);}
+  .chatin{display:flex;gap:9px;padding:12px 14px;border-top:1px solid var(--line);background:var(--card2);align-items:flex-end;}
+  .chatin textarea{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+                   padding:11px 12px;font-size:14px;font-family:inherit;line-height:1.5;resize:none;max-height:160px;min-height:44px;}
+  .chatin textarea:focus{outline:none;border-color:var(--accent);}
+  .chatin .btn{flex:none;height:44px;}
+  .chatfoot{display:flex;align-items:center;gap:12px;margin-top:11px;color:var(--muted);font-size:11.5px;}
+  .chatfoot span{margin-left:auto;}
+  .chatempty{color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center;padding:26px 10px;}
+  .starters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .starter{background:var(--card2);border:1px solid var(--line);color:#cfd7e6;font-size:12.5px;padding:8px 13px;
+           border-radius:20px;cursor:pointer;text-align:left;}
+  .starter:hover{border-color:var(--accent);color:var(--ink);}
+  .typing{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1s infinite;}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  .pk.foc{background:linear-gradient(135deg,var(--gold),#e0a92e);color:#3a2a05;border-color:var(--gold);}
+
   /* AI deal check */
   .keywarn{background:rgba(78,161,255,.10);border:1px solid rgba(78,161,255,.30);color:#bcd4f2;
            border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.55;margin-bottom:14px;}
@@ -344,6 +374,7 @@
     <div class="brand">Apartment<span>Dash</span></div>
     <a class="tab" id="tabHome" href="#/">Apartments</a>
     <a class="tab" id="tabPay" href="#/pay">Paycheck &amp; Budget</a>
+    <a class="tab" id="tabChat" href="#/chat">✨ Advisor</a>
     <a class="tab" id="tabSettings" href="#/settings">Settings</a>
     <div id="authBar"></div>
   </div>
@@ -406,6 +437,7 @@
           </select></div>
         <div class="fld"><label>Baths</label>
           <select name="baths"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3+</option></select></div>
+        <div class="fld half"><label>Address / neighborhood</label><input name="address" placeholder="e.g. 42-37 27th St, Long Island City" title="Lets the Advisor reason about your commute, subway lines and the neighborhood"></div>
         <div class="fld"><label>Square feet</label><input name="sqft" type="number" step="1" placeholder="550"></div>
         <div class="fld"><label>Floor</label><input name="floor" type="number" step="1" placeholder="44"></div>
         <div class="fld"><label>Base rent /mo</label><input name="rent" type="number" step="0.01" placeholder="4410" required></div>
@@ -472,6 +504,7 @@
       <div class="fld small"><label>Gym reimbursement /mo</label><input id="gymReimb" type="number" value="0" step="0.01" placeholder="0">
         <label class="chk" style="pointer-events:none;visibility:hidden">spacer</label>
       </div>
+      <div class="fld"><label>Commute to (office / school)</label><input id="commute" placeholder="e.g. Midtown, 42nd &amp; Park" title="The Advisor uses this to judge subway routes and commute times"></div>
       <div class="readout">
         <div class="lbl">Monthly take-home</div>
         <div class="big" id="moNet">$9,604</div>
@@ -514,6 +547,35 @@
   </section>
 
   <!-- ================= SETTINGS ================= -->
+  <!-- ================= CHAT / ADVISOR ================= -->
+  <section class="page" id="pageChat">
+    <h1>Advisor</h1>
+    <div class="sub">Talk it through — Claude knows your budget, every apartment on your list, and how NYC neighborhoods and subway lines actually work.</div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <div class="must" style="margin:0">
+        <div class="lbl">Focus on these apartments — tap to include or drop
+          <button class="btn ghost sm" id="chatAll" style="float:right">All</button>
+          <button class="btn ghost sm" id="chatNone" style="float:right;margin-right:7px">None</button>
+        </div>
+        <div class="picker" id="chatPick"></div>
+        <div class="prefhint" style="margin:10px 0 0">Focused apartments are described in full detail; the rest are still listed so comparisons stay honest.</div>
+      </div>
+    </div>
+
+    <div class="chatwrap">
+      <div id="chatLog" class="chatlog"></div>
+      <div class="chatin">
+        <textarea id="chatBox" rows="1" placeholder="Ask anything — “which of these should I take?”, “how’s the F train from there?”…"></textarea>
+        <button class="btn" id="chatSend">Send</button>
+      </div>
+    </div>
+    <div class="chatfoot">
+      <button class="btn ghost sm" id="chatNew">＋ New conversation</button>
+      <span id="chatMeta"></span>
+    </div>
+  </section>
+
   <section class="page" id="pageSettings">
     <h1>Settings</h1>
     <div class="sub">Personalize how apartments are judged. Saved on this device and synced to the cloud when you're signed in.</div>
@@ -595,7 +657,11 @@ let sb=null, user=null, pushT=null, cloudLoaded=false;
 function applyIncome(inc){ if(!inc) return;
   if(inc.net!=null)$('net').value=inc.net; if(inc.freq!=null)$('freq').value=inc.freq;
   if(inc.loan!=null)$('loan').value=inc.loan; $('loanOn').checked=!!inc.loanOn;
-  if(inc.gymReimb!=null)$('gymReimb').value=inc.gymReimb; }
+  if(inc.gymReimb!=null)$('gymReimb').value=inc.gymReimb;
+  if(inc.commute!=null)$('commute').value=inc.commute; }
+/* single source of truth for the income payload — synced, saved and exported */
+const incomeObj=()=>({net:$('net').value,freq:$('freq').value,loan:$('loan').value,
+  loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value,commute:$('commute').value});
 
 async function initCloud(){
   const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
@@ -632,7 +698,7 @@ function cloudPush(){
   pushT=setTimeout(async()=>{
     try{
       const payload={apts:JSON.parse(JSON.stringify(apts)),
-        income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value},
+        income:incomeObj(),
         prefs:JSON.parse(JSON.stringify(prefs))};
       const {error}=await sb.from('boards').upsert({id:user.id,data:payload,updated_at:new Date().toISOString()});
       if(error) console.warn('sync',error);
@@ -656,13 +722,17 @@ async function hydrateFromCloud(){
 
 /* ================= router ================= */
 function route(){
-  const h=location.hash, pay=h.startsWith('#/pay'), settings=h.startsWith('#/settings'), home=!pay&&!settings;
+  const h=location.hash, pay=h.startsWith('#/pay'), settings=h.startsWith('#/settings'),
+        chat=h.startsWith('#/chat'), home=!pay&&!settings&&!chat;
   $('pageHome').classList.toggle('on',home);
   $('pagePay').classList.toggle('on',pay);
+  $('pageChat').classList.toggle('on',chat);
   $('pageSettings').classList.toggle('on',settings);
   $('tabHome').classList.toggle('on',home);
   $('tabPay').classList.toggle('on',pay);
+  $('tabChat').classList.toggle('on',chat);
   $('tabSettings').classList.toggle('on',settings);
+  if(chat){ renderChatPick(); renderChat(); }
   window.scrollTo({top:0});
 }
 window.addEventListener('hashchange',route);
@@ -711,7 +781,7 @@ function save(){
   saveIncome();
 }
 function saveIncome(){
-  dbPut('kv','income',{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value}).catch(()=>{});
+  dbPut('kv','income',incomeObj()).catch(()=>{});
   cloudPush();
 }
 async function showStorage(){
@@ -991,6 +1061,7 @@ function card(a,i,m,rank,count,badges=true){
     ${mediaHTML(a,i)}
     <div class="body">
       <h2>${esc(a.name||'Apartment')}</h2>
+      ${a.address?`<div class="specs" style="margin-bottom:7px">📍 ${esc(a.address)}</div>`:''}
       ${specsHTML(a)}${chipsHTML(a)}${supHTML}${noGymHTML(a)}
       <div class="hero">
         <div class="cell" style="border-color:rgba(78,161,255,.4)">
@@ -1239,6 +1310,7 @@ function renderVersus(idx,m){
       ${T('Fee breakdown',feeListTxt(A),feeListTxt(B))}
       ${R('Electricity',+A.elec||0,+B.elec||0,'low')}
       ${R("Renter's insurance",+A.ins||0,+B.ins||0,'low')}
+      ${(A.address||B.address)?T('Address / area',A.address||'',B.address||''):''}
       ${G('Space')}
       ${R('Square feet',+A.sqft||null,+B.sqft||null,'high',sqf)}
       ${R('$ / ft² (all-in)',ppsfOf(A),ppsfOf(B),'low',dol)}
@@ -1409,7 +1481,9 @@ async function aiEvaluate(i){
 /* the panel rendered on each card */
 function aiHTML(a,i){
   const r=a.ai;
-  if(!r) return `<button class="btn ghost sm aiBtn" data-i="${i}" style="width:100%;margin-top:11px">✨ Is this a good deal?</button>`;
+  const ask=`<button class="btn ghost sm askBtn" data-i="${i}" style="flex:1">💬 Ask advisor</button>`;
+  if(!r) return `<div style="display:flex;gap:8px;margin-top:11px">
+    <button class="btn ghost sm aiBtn" data-i="${i}" style="flex:1">✨ Good deal?</button>${ask}</div>`;
   const col=aiColor(r.verdict), stale=r.sig!==aiSig(a);
   const li=(t,arr,cls)=>arr&&arr.length?`<div class="ailbl">${t}</div><ul class="ailist ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   return `<div class="aibox" style="border-left-color:${col}">
@@ -1424,11 +1498,13 @@ function aiHTML(a,i){
     ${r.negotiate?`<div class="aineg">💬 ${esc(r.negotiate)}</div>`:''}
     ${stale?'<div class="aistale">⚠ Costs or priorities changed since this ran — re-check it</div>':''}
     <div class="aimeta">${esc(r.model||'')} · ${new Date(r.ts).toLocaleDateString()}</div>
+    <div style="display:flex;margin-top:9px">${ask}</div>
   </div>`;
 }
 const aiBadge=a=>a.ai?`<span class="aibadge" style="background:${aiColor(a.ai.verdict)}">✨ ${esc(a.ai.verdict)}</span>`:'';
 /* shared click handler for every ✨ button */
 function wireAI(el){
+  el.querySelectorAll('.askBtn').forEach(b=>b.onclick=e=>{ e.stopPropagation(); askAbout(+b.dataset.i); });
   el.querySelectorAll('.aiBtn').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const i=+b.dataset.i, old=b.textContent;
@@ -1458,6 +1534,209 @@ async function aiEvaluateAll(){
   if(failed) alert(`Evaluated ${done}. ${failed} failed — check your key and Anthropic account credit.`);
 }
 $('aiAll').onclick=aiEvaluateAll;
+
+/* ================= Advisor chat =================
+   Multi-turn conversation. The apartment context lives in the `system` field so
+   it is always current — changing the focus selection takes effect immediately
+   without rewriting history. */
+let chatMsgs=[], chatFocus=null, chatBusy=false;
+
+async function aiStream(body,onText){
+  const key=await aiGetKey();
+  if(!key) throw new Error('Add your Anthropic API key in Settings first.');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,
+      'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({...body,stream:true})
+  });
+  if(!r.ok){
+    let msg='API error '+r.status;
+    try{ const e=await r.json(); if(e&&e.error&&e.error.message) msg=e.error.message; }catch(_){}
+    if(r.status===401) msg='That API key was rejected — check it in Settings.';
+    if(r.status===429) msg='Rate limited by Anthropic — wait a moment and retry.';
+    throw new Error(msg);
+  }
+  const rd=r.body.getReader(), dec=new TextDecoder();
+  let buf='', out='';
+  for(;;){
+    const {done,value}=await rd.read();
+    if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n'); buf=lines.pop();
+    for(const line of lines){
+      const t=line.trim();
+      if(!t.startsWith('data:')) continue;
+      const d=t.slice(5).trim();
+      if(!d||d==='[DONE]') continue;
+      let ev; try{ ev=JSON.parse(d); }catch(_){ continue; }
+      if(ev.type==='error') throw new Error((ev.error&&ev.error.message)||'Stream error');
+      /* text_delta only — thinking_delta blocks are internal reasoning */
+      if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){
+        out+=ev.delta.text; onText(out);
+      }
+    }
+  }
+  if(!out.trim()) throw new Error('Empty reply — try again.');
+  return out;
+}
+
+const chatLive=()=>[...apts.keys()].filter(i=>!apts[i].archived);
+function chatFocusSet(){
+  if(chatFocus===null){
+    let saved=null;
+    try{ saved=JSON.parse(localStorage.getItem('aptChatFocus')||'null'); }catch(_){}
+    if(Array.isArray(saved)) chatFocus=new Set(saved);
+    else if(apts.length) chatFocus=new Set(chatLive().map(i=>apts[i].name));
+    else return new Set();          // apartments not loaded yet — don't cache empty
+  }
+  return chatFocus;
+}
+const chatSaveFocus=()=>{ try{ localStorage.setItem('aptChatFocus',JSON.stringify([...chatFocusSet()])); }catch(_){} };
+const isFocused=a=>chatFocusSet().has(a.name);
+
+/* full detail for the apartments in focus */
+function chatDetail(a){
+  const m=monthlyNet(), t=total(a), pct=m?t/m*100:0, d=curDelta(a);
+  const f=+a.free||0,b=+a.bonus||0;
+  const conc=[f>0?f+' mo free':'',b>0?money(b)+' bonus':''].filter(Boolean).join(' + ')||'none';
+  const fees=feesOf(a).map(x=>`${x.label||'fee'} ${money(+x.amt||0)}`).join(', ')||'none';
+  return [`### ${a.name||'Apartment'}${a.current?'  [MY CURRENT HOME]':''}`,
+    a.address?`- Address/area: ${a.address}`:'- Address: not recorded',
+    `- ${a.beds||'?'}, ${a.baths||'?'} bath${a.sqft?', '+a.sqft+' ft²':', sq ft unknown'}${a.floor?', floor '+a.floor:''}`,
+    `- Gross rent ${money(+a.rent||0)}; concession ${conc}; lease ${+a.lease||12} mo`,
+    `- Net-effective ${money(netRent(a))}/mo, reverts to ${money(+a.rent||0)} at renewal (+${money(concValue(a))}/mo)`,
+    `- Gym fee ${money(+a.gym||0)}${a.noGym?`; NO BUILDING GYM, outside membership ${money(extGymCost(a))}/mo`:''}; other fees: ${fees}`,
+    `- Electric ${money(+a.elec||0)}, insurance ${money(+a.ins||0)}`,
+    `- ALL-IN ${money(t)}/mo = ${pct.toFixed(1)}% of take-home${ppsfOf(a)!=null?`, $${ppsfOf(a).toFixed(2)}/ft²`:''}`,
+    d!=null?`- vs my current home: ${money(Math.abs(d))}/mo ${d<0?'cheaper':'more expensive'}`:'',
+    `- Features: ${(a.features||[]).join(', ')||'none recorded'}`,
+    missingMust(a).length?`- MISSING my must-haves: ${missingMust(a).join(', ')}`:'- Meets all my must-haves',
+    (a.pros||[]).length?`- My pros: ${(a.pros||[]).join('; ')}`:'',
+    (a.cons||[]).length?`- My cons: ${(a.cons||[]).join('; ')}`:'',
+    (a.notes||'').trim()?`- My notes: ${a.notes.trim()}`:'',
+    a.ai?`- Earlier AI verdict: ${a.ai.verdict} ${a.ai.score}/100 — ${a.ai.headline}`:''
+  ].filter(Boolean).join('\n');
+}
+function chatSystem(){
+  const m=monthlyNet(), cur=currentApt(), commute=($('commute').value||'').trim();
+  const live=chatLive().map(i=>apts[i]);
+  const foc=live.filter(isFocused), rest=live.filter(a=>!isFocused(a));
+  const restLine=rest.map(a=>`- ${a.name||'?'}${a.address?` (${a.address})`:''}: ${money(total(a))}/mo all-in${a.sqft?', '+a.sqft+' ft²':''}${missingMust(a).length?', missing '+missingMust(a).join('/'):''}`).join('\n');
+  return `You are a sharp, candid New York City rental advisor. You are helping ONE person choose an apartment. Speak to them directly.
+
+Use your knowledge of NYC: the five boroughs and their neighborhoods, what each area is actually like to live in, typical rent levels, and the subway — which lines serve where, express vs local, transfer points, reliability, weekend service, and realistic door-to-door times including the walk to the station. If a listing's address is missing and location matters to the answer, ask for it.
+
+How to answer:
+- Be direct and opinionated. Give a recommendation, not a balanced list of considerations.
+- All-in monthly cost is what matters, never headline rent.
+- Watch for concessions that hide a renewal cliff: compare net-effective against gross rent.
+- Never invent specifics about a building you don't know. Say you're unsure instead.
+- Keep it tight — a few short paragraphs or bullets. No preamble, no restating the question.
+- Round money to whole dollars.
+
+THEIR FINANCES
+- Monthly take-home ${money(m)}; comfortable ≤35% (${money(m*.35)}), stretch ceiling 45% (${money(m*.45)})
+- Employer gym reimbursement ${money(gymReimb())}/mo
+${commute?`- Commutes to: ${commute}`:'- Commute destination not set'}
+
+THEIR PRIORITIES
+- Weights out of 100 — affordability ${prefs.w.afford}, value/ft² ${prefs.w.value}, space ${prefs.w.space}, features ${prefs.w.amen}
+- Must-haves: ${(prefs.must||[]).join(', ')||'none set'}
+${cur?`- Current home: ${cur.name} at ${money(total(cur))}/mo all-in`:'- No current home marked'}
+
+APARTMENTS IN FOCUS (${foc.length})
+${foc.length?foc.map(chatDetail).join('\n\n'):'(none selected — ask them to pick some)'}
+
+${rest.length?`ALSO ON THEIR SHORTLIST (not in focus, summary only)\n${restLine}`:''}`;
+}
+
+/* minimal markdown → HTML (escaped first, so model output can't inject markup) */
+function mdLite(s){
+  const inline=t=>t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  let out='', list=false;
+  for(const raw of esc(s).split('\n')){
+    const t=raw.trim();
+    const li=t.match(/^(?:[-*•]|\d+\.)\s+(.*)$/), h=t.match(/^#{1,4}\s+(.*)$/);
+    if(li){ if(!list){ out+='<ul>'; list=true; } out+='<li>'+inline(li[1])+'</li>'; continue; }
+    if(list){ out+='</ul>'; list=false; }
+    if(h){ out+='<h4>'+inline(h[1])+'</h4>'; continue; }
+    if(t) out+='<p>'+inline(t)+'</p>';
+  }
+  if(list) out+='</ul>';
+  return out;
+}
+const STARTERS=['Which of these should I actually take?',
+  'What am I overpaying for?',
+  'How do the commutes compare?',
+  'Which one has the worst renewal risk?',
+  'Talk me out of my current favourite'];
+function renderChat(){
+  const log=$('chatLog'); if(!log) return;
+  if(!chatMsgs.length){
+    log.innerHTML=`<div class="chatempty">Ask about any apartment on your list — cost, neighborhood, commute, or whether to sign.
+      <div class="starters">${STARTERS.map(s=>`<button class="starter" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+    log.querySelectorAll('.starter').forEach(b=>b.onclick=()=>{ $('chatBox').value=b.dataset.s; chatSend(); });
+  } else {
+    log.innerHTML=chatMsgs.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">
+      <div class="who">${m.role==='user'?'You':'✨'}</div>
+      <div class="txt">${m.role==='user'?esc(m.text).replace(/\n/g,'<br>'):(mdLite(m.text)||'<span class="typing"></span>')}</div>
+    </div>`).join('');
+    log.scrollTop=log.scrollHeight;
+  }
+  const n=chatLive().filter(i=>isFocused(apts[i])).length;
+  $('chatMeta').textContent=`${n} apartment${n===1?'':'s'} in focus · ${aiModel()}`;
+}
+function renderChatPick(){
+  const el=$('chatPick'); if(!el) return;
+  const live=chatLive();
+  el.innerHTML=live.length
+    ? live.map(i=>`<div class="pk ${isFocused(apts[i])?'foc':''}" data-n="${esc(apts[i].name||'')}">${apts[i].current?'⌂ ':''}${esc(apts[i].name||'Apartment')}</div>`).join('')
+    : '<span style="color:var(--muted);font-size:13px">No apartments yet.</span>';
+  el.querySelectorAll('.pk').forEach(p=>p.onclick=()=>{
+    const n=p.dataset.n, s=chatFocusSet();
+    s.has(n)?s.delete(n):s.add(n);
+    chatSaveFocus(); renderChatPick(); renderChat();
+  });
+}
+const chatSave=()=>{ dbPut('kv','chat',JSON.parse(JSON.stringify(chatMsgs))).catch(()=>{}); };
+async function chatSend(){
+  if(chatBusy) return;
+  const box=$('chatBox'), text=(box.value||'').trim();
+  if(!text) return;
+  if(!(await aiGetKey())){ alert('Add your Anthropic API key in Settings first.'); location.hash='#/settings'; return; }
+  box.value=''; box.style.height='auto';
+  chatMsgs.push({role:'user',text});
+  chatMsgs.push({role:'assistant',text:''});
+  chatBusy=true; $('chatSend').disabled=true;
+  renderChat();
+  const slot=chatMsgs.length-1;
+  try{
+    await aiStream({ model:aiModel(), max_tokens:2048, system:chatSystem(),
+      messages:chatMsgs.slice(0,-1).map(m=>({role:m.role,content:m.text})) },
+      t=>{ chatMsgs[slot].text=t; renderChat(); });
+  }catch(e){
+    chatMsgs[slot].text=(chatMsgs[slot].text||'')+`\n\n**✕ ${e.message}**`;
+  }finally{
+    chatBusy=false; $('chatSend').disabled=false;
+    renderChat(); chatSave(); $('chatBox').focus();
+  }
+}
+$('chatSend').onclick=chatSend;
+$('chatBox').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); chatSend(); }
+});
+$('chatBox').addEventListener('input',e=>{ const t=e.target; t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,160)+'px'; });
+$('chatNew').onclick=()=>{ if(chatMsgs.length&&!confirm('Start a new conversation? This clears the current one.')) return;
+  chatMsgs=[]; chatSave(); renderChat(); };
+$('chatAll').onclick=()=>{ chatFocus=new Set(chatLive().map(i=>apts[i].name)); chatSaveFocus(); renderChatPick(); renderChat(); };
+$('chatNone').onclick=()=>{ chatFocus=new Set(); chatSaveFocus(); renderChatPick(); renderChat(); };
+/* jump straight from a card into the chat, focused on that apartment */
+function askAbout(i){
+  chatFocus=new Set([apts[i].name]); chatSaveFocus();
+  location.hash='#/chat';
+  setTimeout(()=>{ renderChatPick(); renderChat(); $('chatBox').focus(); },80);
+}
 
 function renderArchived(m){
   const archived=[...apts.keys()].filter(i=>apts[i].archived).sort((a,b)=>total(apts[a])-total(apts[b]));
@@ -1679,7 +1958,7 @@ function startEdit(i){
   f.noGym.checked=!!a.noGym; f.extGym.value=a.extGym||0;
   setFeeRows(a.fees);
   f.beds.value=a.beds||'Studio'; f.baths.value=a.baths||'1';
-  f.sqft.value=a.sqft||''; f.floor.value=a.floor||'';
+  f.sqft.value=a.sqft||''; f.floor.value=a.floor||''; f.address.value=a.address||'';
   f.pros.value=(a.pros||[]).join('\n'); f.cons.value=(a.cons||[]).join('\n');
   f.listing.value=a.listing||'';
   f.photoUrls.value=(a.photos||[]).filter(u=>!isRef(u)).join('\n');
@@ -1716,6 +1995,7 @@ $('addForm').addEventListener('submit',async e=>{
     if(!floorplan&&keep) floorplan=prev.floorplan||'';
     const data={ name:f.name.value, beds:f.beds.value, baths:f.baths.value,
       sqft:f.sqft.value?+f.sqft.value:'', floor:f.floor.value?+f.floor.value:'',
+      address:f.address.value.trim(),
       rent:+f.rent.value, gym:+f.gym.value, elec:+f.elec.value, ins:+f.ins.value,
       free:+f.free.value, bonus:+f.bonus.value||0, lease:+f.lease.value, features:[...picked,...splitList(f.custom.value)],
       photos, floorplan, listing:f.listing.value.trim(),
@@ -1731,7 +2011,7 @@ $('addForm').addEventListener('submit',async e=>{
 });
 $('cancelEdit').onclick=cancelEdit;
 $('clearAll').onclick=async()=>{ if(confirm('Remove all apartments?')){apts=[];view={};save();await gcBlobs();renderAll();} };
-['net','freq','loan','loanOn','gymReimb'].forEach(id=>$(id).addEventListener('input',()=>{saveIncome();renderAll();}));
+['net','freq','loan','loanOn','gymReimb','commute'].forEach(id=>$(id).addEventListener('input',()=>{saveIncome();renderAll();}));
 
 /* export / import */
 const blobToDataURL=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b);});
@@ -1742,7 +2022,7 @@ $('exportBtn').onclick=async()=>{
     if(isRef(a.floorplan)) a.floorplan=await blobToDataURL(await dbGet('blobs',a.floorplan));
   }
   const pay={version:7, exported:new Date().toISOString(),
-    income:{net:$('net').value,freq:$('freq').value,loan:$('loan').value,loanOn:$('loanOn').checked,gymReimb:$('gymReimb').value},
+    income:incomeObj(),
     prefs:JSON.parse(JSON.stringify(prefs)), apartments:out};
   const url=URL.createObjectURL(new Blob([JSON.stringify(pay)],{type:'application/json'}));
   const a=document.createElement('a');
@@ -1828,11 +2108,13 @@ $('migrateBtn').onclick=migrateLocalPhotos;
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   let meta=null, inc=null, pf=null;
   try{ meta=await dbGet('kv','apts'); inc=await dbGet('kv','income'); pf=await dbGet('kv','prefs'); }catch(e){}
+  try{ const c=await dbGet('kv','chat'); if(Array.isArray(c)) chatMsgs=c; }catch(e){}
   if(!meta){ meta=await migrateFromLS(); if(meta) await dbPut('kv','apts',meta); }
   apts=meta||defaults();
   if(inc) applyIncome(inc);
   if(pf) applyPrefs(pf);
   renderPrefsUI();
+  renderChatPick(); renderChat();
   renderAISettings();
   renderAuth();
   if(CLOUD){ try{ await initCloud(); renderAuth(); if(user) await hydrateFromCloud(); }
