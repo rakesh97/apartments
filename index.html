@@ -1276,30 +1276,75 @@ const aiSig=a=>hash32(JSON.stringify([+a.rent||0,+a.gym||0,+a.elec||0,+a.ins||0,
   (a.fees||[]).map(f=>[String(f.label||''),+f.amt||0]),[...(a.features||[])].sort(),
   Math.round(monthlyNet()),gymReimb(),[...(prefs.must||[])].sort(),prefs.w]));
 
-async function aiCall(prompt){
+/* Forcing a tool call makes the model return a validated object instead of
+   free-text JSON, which removes the whole class of truncation/parse failures. */
+const AI_TOOL={
+  name:'record_verdict',
+  description:'Record your verdict on whether this apartment is a good deal.',
+  input_schema:{ type:'object', properties:{
+      verdict:{type:'string',enum:['Great deal','Solid','Fair','Overpriced'],description:'Overall judgement'},
+      score:{type:'integer',description:'Deal quality 0-100'},
+      headline:{type:'string',description:'One sentence, max 20 words, your actual opinion'},
+      reasons:{type:'array',items:{type:'string'},description:'2-4 concrete points in its favour, each max 15 words'},
+      risks:{type:'array',items:{type:'string'},description:'1-3 concrete concerns, each max 15 words'},
+      negotiate:{type:'string',description:'One specific thing to ask the landlord, max 18 words'}
+    }, required:['verdict','score','headline','reasons','risks','negotiate'] }
+};
+/* raw messages call — returns the parsed API response */
+async function aiRaw(body){
   const key=await aiGetKey();
   if(!key) throw new Error('Add your Anthropic API key in Settings first.');
   const r=await fetch('https://api.anthropic.com/v1/messages',{
     method:'POST',
     headers:{'content-type':'application/json','x-api-key':key,
       'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:aiModel(),max_tokens:1100,messages:[{role:'user',content:prompt}]})
+    body:JSON.stringify(body)
   });
   if(!r.ok){
     let msg='API error '+r.status;
     try{ const e=await r.json(); if(e&&e.error&&e.error.message) msg=e.error.message; }catch(_){}
     if(r.status===401) msg='That API key was rejected — check it in Settings.';
+    if(r.status===429) msg='Rate limited by Anthropic — wait a moment and retry.';
+    if(r.status===400&&/credit|balance/i.test(msg)) msg='Your Anthropic account is out of credit.';
     throw new Error(msg);
   }
-  const j=await r.json();
-  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  return r.json();
+}
+/* Ask for a verdict. Primary path is the forced tool call; if a model ever
+   answers in prose instead, fall back to extracting JSON from the text. */
+async function aiVerdict(prompt){
+  const j=await aiRaw({ model:aiModel(), max_tokens:4096,
+    tools:[AI_TOOL], tool_choice:{type:'tool',name:AI_TOOL.name},
+    messages:[{role:'user',content:prompt}] });
+  const blocks=j.content||[];
+  const call=blocks.find(b=>b.type==='tool_use'&&b.input&&typeof b.input==='object');
+  if(call) return call.input;
+  const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+  const obj=text&&aiParse(text);
+  if(obj) return obj;
+  console.warn('AI raw response',j);
+  if(j.stop_reason==='max_tokens') throw new Error('Reply was cut off before it finished — try again.');
+  throw new Error('Could not read the reply'+(text?': '+text.slice(0,110):' (empty response)'));
+}
+/* Scan for the brace that actually closes the object, ignoring braces inside
+   strings. lastIndexOf() would grab a stray brace and produce broken JSON. */
+function aiExtract(s){
+  const start=s.indexOf('{'); if(start<0) return null;
+  let depth=0, inStr=false, esc=false;
+  for(let i=start;i<s.length;i++){
+    const c=s[i];
+    if(inStr){ if(esc) esc=false; else if(c==='\\') esc=true; else if(c==='"') inStr=false; continue; }
+    if(c==='"') inStr=true;
+    else if(c==='{') depth++;
+    else if(c==='}'&&--depth===0) return s.slice(start,i+1);
+  }
+  return null;                                   // truncated before it closed
 }
 function aiParse(t){
   let s=String(t||'').trim();
   const f=s.match(/```(?:json)?\s*([\s\S]*?)```/); if(f) s=f[1].trim();
-  const a=s.indexOf('{'), b=s.lastIndexOf('}');
-  if(a>=0&&b>a) s=s.slice(a,b+1);
-  return JSON.parse(s);
+  const j=aiExtract(s); if(!j) return null;
+  try{ return JSON.parse(j); }catch(e){ return null; }
 }
 /* Everything the model needs: this apartment, your finances, your priorities,
    your current-home baseline, and the rest of the shortlist for context. */
@@ -1349,13 +1394,11 @@ ${peers}
 
 Judge THIS apartment as a deal for ME specifically. Weigh: is the price fair for what it offers versus my other options; does the concession hide a renewal cliff; do the fees and any external gym cost make it worse than it looks; does it break my must-haves; is the %-of-income sustainable. Reward genuine value, penalise deals that only look good in year one.
 
-Reply with ONLY a JSON object, no prose around it:
-{"verdict":"Great deal"|"Solid"|"Fair"|"Overpriced","score":<0-100 integer>,"headline":"<one sentence, max 20 words, your actual opinion>","reasons":["<2-4 concrete points in its favour, each max 15 words>"],"risks":["<1-3 concrete concerns, each max 15 words>"],"negotiate":"<one specific thing to ask the landlord, max 18 words>"}`;
+Record your judgement by calling the record_verdict tool.`;
 }
 async function aiEvaluate(i){
   const a=apts[i];
-  const txt=await aiCall(aiPrompt(a));
-  const j=aiParse(txt);
+  const j=await aiVerdict(aiPrompt(a));
   a.ai={ verdict:String(j.verdict||'Fair'), score:clamp(Math.round(+j.score||0),0,100),
     headline:String(j.headline||''),
     reasons:(Array.isArray(j.reasons)?j.reasons:[]).map(String).slice(0,4),
@@ -1565,7 +1608,8 @@ $('aiSave').onclick=async()=>{
   if(!v){ aiStatus('Paste a key first.','var(--warn)'); return; }
   await aiSetKey(v); $('aiKey').value='';
   aiStatus('Checking…');
-  try{ await aiCall('Reply with exactly: {"ok":true}'); await renderAISettings();
+  try{ await aiRaw({model:aiModel(),max_tokens:16,messages:[{role:'user',content:'Reply with the single word: ok'}]});
+       await renderAISettings();
        aiStatus('✓ Key works. AI deal checks are on.','var(--good)'); }
   catch(e){ aiStatus('✕ '+esc(e.message),'var(--bad)'); }
 };
